@@ -7,82 +7,105 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.6; color: #333333; background-color: #f8f9fa; padding-bottom: 60px; overflow-x: hidden; word-break: keep-all; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.65; color: #1f2937; background-color: #f8f9fa; padding-bottom: 60px; overflow-x: hidden; word-break: keep-all; }
     main { width: 90%; max-width: 960px; margin: 30px auto; }
     img { max-width: 100%; height: auto; display: block; }
 
-    /* 10주차: 상단 고정 헤더 및 내비게이션 */
-    header { background-color: #2e7d32; color: #ffffff; padding: 18px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); position: sticky; top: 0; z-index: 1000; }
+    /* 스크린 리더 전용 보조 텍스트 */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* 11주차: 키보드 사용자를 위한 본문 바로가기(Skip Link) */
+    .skip-link { position: absolute; top: -60px; left: 12px; background-color: #14532d; color: #ffffff; padding: 10px 16px; border-radius: 6px; font-weight: bold; z-index: 2000; text-decoration: none; border: 2px solid #fbbf24; }
+    .skip-link:focus { top: 12px; }
+
+    /* 11주차: 모든 인터랙티브 요소의 고대비 키보드 초점 표시 */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible {
+      outline: 3px solid #d97706;
+      outline-offset: 2px;
+    }
+    header a:focus-visible, header button:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    /* 상단 고정 헤더 (명도 대비 7:1 이상 확보) */
+    header { background-color: #1b5e20; color: #ffffff; padding: 18px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12); position: sticky; top: 0; z-index: 1000; }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; gap: 12px; }
     .header-top h1 { font-size: 1.7rem; margin: 0; }
-    header p { text-align: center; font-size: 0.95rem; opacity: 0.92; margin-top: 8px; }
+    header p { text-align: center; font-size: 0.95rem; color: #f0fdf4; margin-top: 8px; }
 
-    /* 모바일 메뉴 버튼 (PC에서는 숨김) */
-    #mobileMenuBtn { display: none; background-color: rgba(255, 255, 255, 0.15); border: 2px solid #ffffff; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    #mobileMenuBtn:hover { background-color: rgba(255, 255, 255, 0.3); }
+    /* 모바일 메뉴 버튼 */
+    #mobileMenuBtn { display: none; background-color: #14532d; border: 2px solid #ffffff; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    #mobileMenuBtn:hover { background-color: #052e16; }
 
     nav { width: 100%; max-width: 960px; margin: 14px auto 0; }
     nav ul { list-style: none; display: flex; justify-content: center; gap: 12px; }
-    nav a { color: #ffffff; text-decoration: none; font-weight: bold; padding: 8px 18px; background-color: rgba(255, 255, 255, 0.18); border-radius: 20px; display: inline-block; transition: all 0.25s; }
-    nav a:hover { background-color: rgba(255, 255, 255, 0.35); }
+    nav a { color: #ffffff; text-decoration: none; font-weight: bold; padding: 8px 18px; background-color: #14532d; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 20px; display: inline-block; transition: all 0.2s; }
+    nav a:hover { background-color: #052e16; border-color: #ffffff; }
 
-    /* 10주차 요구사항 2: 현재 위치(aria-current="page") 시각적 구분 */
-    nav a[aria-current="page"] { background-color: #ffffff; color: #1b5e20; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+    /* 현재 위치 표시: 배경색 반전 + 밑줄 + aria-current */
+    nav a[aria-current="page"] { background-color: #ffffff; color: #14532d; border-color: #ffffff; text-decoration: underline; text-underline-offset: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
-    section { background-color: #ffffff; margin-bottom: 30px; padding: 30px; border-radius: 12px; border: 1px solid #e0e0e0; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
-    h2 { font-size: 1.55rem; color: #2e7d32; border-bottom: 2px solid #81c784; padding-bottom: 8px; margin-bottom: 20px; }
+    section { background-color: #ffffff; margin-bottom: 30px; padding: 30px; border-radius: 12px; border: 1px solid #cbd5e1; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+    h2 { font-size: 1.55rem; color: #14532d; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; margin-bottom: 20px; }
 
-    /* 추천 식단 탭 UI */
+    /* 추천 식단 탭 UI (명도 대비 및 선택 기호 강화) */
     .tab-menu { display: flex; gap: 10px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 1px solid #c5e1a5; border-radius: 8px; cursor: pointer; font-weight: bold; color: #2e7d32; font-size: 0.95rem; transition: all 0.25s; }
-    .tab-btn.active { background-color: #2e7d32; color: #ffffff; border-color: #2e7d32; }
-    .tab-content { display: none; padding: 20px; background-color: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; }
-    .tab-content.active { display: block; }
+    .tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; }
+    .tab-btn:hover { background-color: #dcedc8; }
+    .tab-btn[aria-selected="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
+    .tab-content { padding: 20px; background-color: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 8px; color: #1f2937; }
+    .tab-content[hidden] { display: none; }
 
     /* 단계별 흐름 컨테이너 */
     .step-container { display: none; }
-    .step-container.active { display: block; animation: fadeIn 0.35s; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .step-container.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 9주차: 폼 UI 및 입력 피드백 */
+    /* 폼 UI 및 입력 피드백 */
     #contact form { display: flex; flex-direction: column; gap: 18px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-weight: bold; font-size: 0.95rem; }
-    .required { color: #d32f2f; margin-left: 4px; }
-    .help-text { font-size: 0.85rem; color: #616161; }
-    input[type="text"], input[type="email"], select, textarea { width: 100%; padding: 12px; border: 1px solid #cccccc; border-radius: 6px; font-size: 1rem; transition: border-color 0.25s; }
+    fieldset.form-group { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; }
+    legend { font-weight: bold; font-size: 0.95rem; padding: 0 6px; color: #1f2937; }
+    label { font-weight: bold; font-size: 0.95rem; color: #1f2937; }
+    .required { color: #b91c1c; margin-left: 4px; }
+    .help-text { font-size: 0.88rem; color: #374151; }
+
+    input[type="text"], input[type="email"], select, textarea { width: 100%; padding: 12px; border: 1.5px solid #64748b; border-radius: 6px; font-size: 1rem; color: #111827; background-color: #ffffff; }
     textarea { resize: vertical; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #2e7d32; box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.18); }
-    input:disabled { background-color: #eeeeee; cursor: not-allowed; }
+    input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b91c1c; background-color: #fef2f2; }
+    input:disabled { background-color: #e5e7eb; color: #4b5563; cursor: not-allowed; }
 
     button.btn-primary, button.btn-secondary { padding: 14px; border: none; border-radius: 6px; font-size: 1.05rem; font-weight: bold; cursor: pointer; color: #ffffff; width: 100%; transition: background-color 0.2s; }
-    .btn-primary { background-color: #2e7d32; }
-    .btn-primary:hover:not(:disabled) { background-color: #1b5e20; }
-    .btn-primary:disabled { background-color: #9e9e9e; cursor: not-allowed; }
-    .btn-secondary { background-color: #757575; }
-    .btn-secondary:hover { background-color: #424242; }
+    .btn-primary { background-color: #1b5e20; }
+    .btn-primary:hover:not(:disabled) { background-color: #14532d; }
+    .btn-primary:disabled { background-color: #4b5563; color: #f9fafb; cursor: not-allowed; }
+    .btn-secondary { background-color: #4b5563; }
+    .btn-secondary:hover { background-color: #374151; }
 
     .btn-group { display: flex; gap: 10px; margin-top: 15px; }
-    .confirm-list { list-style: none; background-color: #f1f8e9; padding: 22px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c5e1a5; }
-    .confirm-list li { margin-bottom: 10px; font-size: 1.05rem; }
+    .confirm-list { list-style: none; background-color: #f1f8e9; padding: 22px; border-radius: 8px; margin-bottom: 20px; border: 1.5px solid #2e7d32; }
+    .confirm-list li { margin-bottom: 10px; font-size: 1.05rem; color: #1f2937; }
 
-    /* 10주차 요구사항 3: 목록 필터 및 결과 안내 */
-    .history-section { margin-top: 35px; text-align: left; padding-top: 22px; border-top: 2px dashed #e0e0e0; }
+    .error-banner { color: #991b1b; background-color: #fef2f2; border: 1.5px solid #b91c1c; padding: 12px; border-radius: 6px; font-weight: bold; text-align: center; display: none; }
+
+    /* 신청 내역 필터 및 결과 안내 */
+    .history-section { margin-top: 35px; text-align: left; padding-top: 22px; border-top: 2px dashed #94a3b8; }
     .filter-group { display: flex; gap: 8px; margin: 14px 0 12px; flex-wrap: wrap; justify-content: center; }
-    .filter-btn { padding: 7px 14px; border: 1px solid #bdbdbd; background-color: #ffffff; border-radius: 20px; cursor: pointer; font-size: 0.9rem; color: #424242; transition: all 0.2s; }
-    .filter-btn:hover { border-color: #2e7d32; }
-    .filter-btn[aria-pressed="true"] { background-color: #1b5e20; color: #ffffff; border-color: #1b5e20; font-weight: bold; }
+    .filter-btn { padding: 8px 15px; border: 1.5px solid #4b5563; background-color: #ffffff; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold; color: #1f2937; transition: all 0.2s; }
+    .filter-btn:hover { background-color: #f1f5f9; border-color: #14532d; }
+    .filter-btn[aria-pressed="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
 
-    .history-count { font-size: 0.95rem; font-weight: bold; margin-bottom: 12px; color: #2e7d32; text-align: center; }
+    .history-count { font-size: 0.95rem; font-weight: bold; margin-bottom: 12px; color: #14532d; text-align: center; }
     .history-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #ffffff; border: 1px solid #c5e1a5; border-radius: 8px; gap: 12px; }
-    .btn-cancel { background-color: #d32f2f; color: #ffffff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    .btn-cancel:hover { background-color: #b71c1c; }
-    .empty-msg { color: #616161; text-align: center; padding: 20px; background: #f1f3f4; border-radius: 8px; font-size: 0.95rem; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #ffffff; border: 1.5px solid #2e7d32; border-radius: 8px; gap: 12px; }
+    .btn-cancel { background-color: #b91c1c; color: #ffffff; border: none; padding: 9px 16px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .btn-cancel:hover { background-color: #991b1b; }
+    .empty-msg { color: #1f2937; text-align: center; padding: 20px; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; font-weight: 500; }
 
-    footer { text-align: center; color: #777777; font-size: 0.9rem; margin-top: 40px; }
+    footer { text-align: center; color: #374151; font-size: 0.9rem; margin-top: 40px; }
 
-    /* 10주차 요구사항 4: 모바일 반응형 내비게이션 및 레이아웃 */
+    /* 모바일 반응형 레이아웃 */
     @media screen and (max-width: 768px) {
       header { padding: 14px 16px; }
       header p { display: none; }
@@ -101,15 +124,16 @@
   </style>
 </head>
 <body>
+  <!-- 11주차: 키보드 본문 바로가기 링크 -->
+  <a href="#mainContent" class="skip-link">본문 바로가기</a>
+
   <header>
     <div class="header-top">
       <h1>NutriAI (뉴트리아)</h1>
-      <!-- 10주차: 모바일 메뉴 열기/닫기 버튼 -->
       <button type="button" id="mobileMenuBtn" aria-expanded="false" aria-controls="mainNav">메뉴 열기 ☰</button>
     </div>
     <p>AI가 분석하는 나만을 위한 맞춤형 식단 및 영양 케어 솔루션</p>
 
-    <!-- 10주차: 주요 메뉴 구성 (nav > ul > li) -->
     <nav id="mainNav" aria-label="주요 메뉴">
       <ul>
         <li><a href="#about" aria-current="page">서비스 소개</a></li>
@@ -119,23 +143,29 @@
     </nav>
   </header>
 
-  <main>
+  <main id="mainContent" tabindex="-1">
     <section id="about">
       <h2>서비스 소개</h2>
       <p>NutriAI는 사용자의 건강 데이터와 식습관 취향을 분석하여 최적의 영양 밸런스 식단을 제안하는 AI 퍼스널 케어 서비스입니다.</p>
-      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600" alt="신선한 채소와 단백질로 구성된 건강 식단 예시" style="border-radius: 8px; margin-top: 15px;">
+      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600" alt="신선한 채소 샐러드, 견과류, 단백질 식재료가 균형 있게 담긴 건강 식단 예시 사진" style="border-radius: 8px; margin-top: 15px;">
     </section>
 
     <section id="tabs">
       <h2>맞춤형 추천 식단</h2>
-      <div class="tab-menu">
-        <button type="button" class="tab-btn active" data-target="tab1">🥗 다이어트 식단</button>
-        <button type="button" class="tab-btn" data-target="tab2">🥩 벌크업 식단</button>
-        <button type="button" class="tab-btn" data-target="tab3">🥑 건강 유지 식단</button>
+      <div class="tab-menu" role="tablist" aria-label="건강 목표별 추천 식단 선택">
+        <button type="button" class="tab-btn" id="tabBtn1" role="tab" aria-selected="true" aria-controls="tab1">✓ 🥗 다이어트 식단</button>
+        <button type="button" class="tab-btn" id="tabBtn2" role="tab" aria-selected="false" aria-controls="tab2" tabindex="-1">🥩 벌크업 식단</button>
+        <button type="button" class="tab-btn" id="tabBtn3" role="tab" aria-selected="false" aria-controls="tab3" tabindex="-1">🥑 건강 유지 식단</button>
       </div>
-      <div id="tab1" class="tab-content active"><strong>[칼로리 컷팅 샐러드 팩]</strong><br>포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.</div>
-      <div id="tab2" class="tab-content"><strong>[고단백 육류·해산물 팩]</strong><br>근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.</div>
-      <div id="tab3" class="tab-content"><strong>[지중해식 밸런스 팩]</strong><br>불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.</div>
+      <div id="tab1" class="tab-content" role="tabpanel" aria-labelledby="tabBtn1">
+        <strong>[칼로리 컷팅 샐러드 팩]</strong><br>포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.
+      </div>
+      <div id="tab2" class="tab-content" role="tabpanel" aria-labelledby="tabBtn2" hidden>
+        <strong>[고단백 육류·해산물 팩]</strong><br>근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.
+      </div>
+      <div id="tab3" class="tab-content" role="tabpanel" aria-labelledby="tabBtn3" hidden>
+        <strong>[지중해식 밸런스 팩]</strong><br>불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.
+      </div>
     </section>
 
     <section id="contact">
@@ -144,22 +174,24 @@
       <!-- [Step 1] 입력 화면 -->
       <div id="step1-input" class="step-container active">
         <form id="applyForm" novalidate>
+          <p class="help-text"><span class="required" aria-hidden="true">*</span> 표시는 필수 입력 항목입니다.</p>
+
           <div class="form-group">
-            <label for="userName">이름 <span class="required">*</span></label>
-            <span class="help-text">식단 리포트에 표기될 성함을 입력해주세요.</span>
-            <input type="text" id="userName" placeholder="예: 홍길동">
+            <label for="userName">이름 <span class="required" aria-hidden="true">*</span></label>
+            <span id="userNameHelp" class="help-text">식단 리포트에 표기될 성함을 입력해주세요.</span>
+            <input type="text" id="userName" required aria-required="true" aria-describedby="userNameHelp" placeholder="예: 홍길동">
           </div>
 
           <div class="form-group">
-            <label for="userEmail">이메일 <span class="required">*</span></label>
-            <span class="help-text">맞춤 식단표와 영양 분석 리포트를 받을 이메일 주소입니다.</span>
-            <input type="email" id="userEmail" placeholder="예: nutri@example.com">
+            <label for="userEmail">이메일 <span class="required" aria-hidden="true">*</span></label>
+            <span id="userEmailHelp" class="help-text">맞춤 식단표와 영양 분석 리포트를 받을 이메일 주소입니다.</span>
+            <input type="email" id="userEmail" required aria-required="true" aria-describedby="userEmailHelp" placeholder="예: nutri@example.com">
           </div>
 
           <div class="form-group">
-            <label for="goal">건강 목표 <span class="required">*</span></label>
-            <span class="help-text">가장 우선하는 식단 관리 목적을 선택해주세요.</span>
-            <select id="goal">
+            <label for="goal">건강 목표 <span class="required" aria-hidden="true">*</span></label>
+            <span id="goalHelp" class="help-text">가장 우선하는 식단 관리 목적을 선택해주세요.</span>
+            <select id="goal" required aria-required="true" aria-describedby="goalHelp">
               <option value="">목표를 선택해주세요</option>
               <option value="diet">체중 감량 (다이어트)</option>
               <option value="muscle">근육량 증가 (벌크업)</option>
@@ -167,39 +199,39 @@
             </select>
           </div>
 
-          <!-- 9주차: 조건부 입력 -->
-          <div class="form-group">
-            <label>식이 알레르기 여부</label>
-            <span class="help-text">특정 식재료 알레르기가 있다면 체크 후 상세 내용을 입력해주세요.</span>
-            <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
-              <input type="checkbox" id="hasAllergy" style="width: 20px; height: 20px; cursor: pointer;">
+          <!-- 조건부 입력 (fieldset/legend로 그룹화) -->
+          <fieldset class="form-group">
+            <legend>식이 알레르기 여부 (선택 사항)</legend>
+            <span id="allergyHelp" class="help-text">특정 식재료 알레르기가 있다면 체크 후 상세 내용을 입력해주세요.</span>
+            <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
+              <input type="checkbox" id="hasAllergy" aria-describedby="allergyHelp" style="width: 20px; height: 20px; cursor: pointer;">
               <label for="hasAllergy" style="font-weight: normal; cursor: pointer;">알레르기가 있습니다.</label>
             </div>
-            <div id="allergyInputBox" style="display: none; margin-top: 8px;">
-              <label for="allergyDetails" style="font-size: 0.9rem;">알레르기 유발 식품 <span class="required">*</span></label>
+            <div id="allergyInputBox" style="display: none; margin-top: 10px;">
+              <label for="allergyDetails" style="font-size: 0.9rem;">알레르기 유발 식품 <span class="required" aria-hidden="true">*</span></label>
               <input type="text" id="allergyDetails" disabled placeholder="예: 땅콩, 새우, 우유 등">
             </div>
-          </div>
+          </fieldset>
 
-          <!-- 9주차: 실시간 글자 수 및 유효성 피드백 -->
+          <!-- 실시간 글자 수 및 유효성 피드백 -->
           <div class="form-group">
-            <label for="requestDetails">추가 요청사항 <span class="required">*</span></label>
-            <span class="help-text">원하는 식단 스타일이나 기피 음식을 10자 이상 100자 이내로 적어주세요.</span>
-            <textarea id="requestDetails" rows="3" placeholder="예: 평소 소화가 잘 안 돼서 자극적이지 않은 식단을 원해요." maxlength="100"></textarea>
+            <label for="requestDetails">추가 요청사항 <span class="required" aria-hidden="true">*</span></label>
+            <span id="requestHelp" class="help-text">원하는 식단 스타일이나 기피 음식을 10자 이상 100자 이내로 적어주세요.</span>
+            <textarea id="requestDetails" rows="3" required aria-required="true" aria-describedby="requestHelp requestFeedback" placeholder="예: 평소 소화가 잘 안 돼서 자극적이지 않은 식단을 원해요." maxlength="100"></textarea>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span id="requestFeedback" style="font-size: 0.85rem; font-weight: bold;"></span>
-              <span id="charCount" style="font-size: 0.85rem; color: #757575;">0/100</span>
+              <span id="requestFeedback" aria-live="polite" style="font-size: 0.88rem; font-weight: bold;"></span>
+              <span id="charCount" style="font-size: 0.88rem; color: #374151; font-weight: bold;">0/100자</span>
             </div>
           </div>
 
-          <p id="errorMessage" style="color: #d32f2f; font-weight: bold; text-align: center; display: none;"></p>
-          <button type="submit" id="btnNext" class="btn-primary" style="margin-top: 10px;">입력 완료 및 데이터 제출하기</button>
+          <p id="errorMessage" class="error-banner" role="alert" aria-live="assertive"></p>
+          <button type="submit" id="btnNext" class="btn-primary" style="margin-top: 6px;">입력 완료 및 다음 단계로 이동</button>
         </form>
       </div>
 
       <!-- [Step 2] 확인 화면 -->
       <div id="step2-confirm" class="step-container">
-        <h3 style="margin-bottom: 15px; color: #1b5e20;">입력하신 정보를 확인해 주세요.</h3>
+        <h3 id="step2Heading" tabindex="-1" style="margin-bottom: 15px; color: #14532d;">입력하신 정보를 확인해 주세요.</h3>
         <ul class="confirm-list">
           <li><strong>이름:</strong> <span id="confirmName"></span></li>
           <li><strong>이메일:</strong> <span id="confirmEmail"></span></li>
@@ -207,30 +239,29 @@
           <li><strong>요청사항:</strong> <span id="confirmRequest"></span></li>
         </ul>
         <div class="btn-group">
-          <button type="button" id="btnEdit" class="btn-secondary">이전 (수정하기)</button>
-          <button type="button" id="btnSubmitFinal" class="btn-primary">최종 신청 확정하기</button>
+          <button type="button" id="btnEdit" class="btn-secondary">← 이전 (입력 내용 수정하기)</button>
+          <button type="button" id="btnSubmitFinal" class="btn-primary">✓ 최종 신청 확정하기</button>
         </div>
       </div>
 
       <!-- [Step 3] 완료 및 신청 내역 필터링 화면 -->
       <div id="step3-complete" class="step-container" style="text-align: center;">
-        <h3 style="color: #2e7d32; margin-bottom: 10px;">🎉 신청이 완료되었습니다!</h3>
+        <h3 id="step3Heading" tabindex="-1" style="color: #14532d; margin-bottom: 10px;">🎉 신청이 완료되었습니다!</h3>
         <p style="margin-bottom: 18px;"><strong id="finalName"></strong>님, 맞춤 식단 분석 리포트가 곧 발송됩니다.</p>
-        <button type="button" id="btnRestart" class="btn-primary">추가 신청하기 (폼 초기화)</button>
+        <button type="button" id="btnRestart" class="btn-primary">추가 신청하기 (입력 폼 초기화)</button>
 
-        <!-- 10주차: 카테고리 필터 및 결과 개수·빈 결과 안내 -->
         <div class="history-section">
-          <h4 style="color: #1b5e20; font-size: 1.2rem; text-align: center;">📌 나의 신청 내역 탐색</h4>
+          <h4 style="color: #14532d; font-size: 1.2rem; text-align: center;">📌 나의 신청 내역 탐색</h4>
 
-          <div class="filter-group" id="filterGroup" role="group" aria-label="건강 목표별 필터">
-            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">전체</button>
+          <div class="filter-group" id="filterGroup" role="group" aria-label="건강 목표별 신청 내역 필터">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">✓ 전체</button>
             <button type="button" class="filter-btn" data-filter="diet" aria-pressed="false">다이어트</button>
             <button type="button" class="filter-btn" data-filter="muscle" aria-pressed="false">벌크업</button>
             <button type="button" class="filter-btn" data-filter="health" aria-pressed="false">건강 유지</button>
           </div>
 
-          <div class="history-count">표시된 신청 내역: <span id="listCount">0</span>건</div>
-          <p id="emptyHistoryMessage" class="empty-msg">현재 누적된 신청 내역이 없습니다.</p>
+          <div class="history-count" aria-live="polite">표시된 신청 내역: <span id="listCount">0</span>건</div>
+          <p id="emptyHistoryMessage" class="empty-msg" aria-live="polite">현재 누적된 신청 내역이 없습니다.</p>
           <ul id="historyList" class="history-list"></ul>
         </div>
       </div>
