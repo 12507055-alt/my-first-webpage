@@ -1,6 +1,218 @@
-/* ------------------------------------------------
-   1. 모바일 메뉴 열기/닫기 및 반응형 제어
-------------------------------------------------- */
+/* ============================================================
+   1. 재사용 가능한 UI 컴포넌트 초기화 함수 (12주차 핵심)
+   - initTabs(): data-ui="tabs" 컨테이너를 모두 자동 초기화
+   - initAccordions(): data-ui="accordion" 컨테이너를 모두 자동 초기화
+   - initModals(): data-modal-target 버튼과 .ui-modal 대화상자를 연결
+============================================================ */
+
+// [컴포넌트 1] 재사용 가능한 탭 (Tabs)
+function initTabs() {
+  const tabContainers = document.querySelectorAll('[data-ui="tabs"]');
+
+  tabContainers.forEach(container => {
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+
+    function selectTab(targetTab) {
+      tabs.forEach(tab => {
+        const isSelected = tab === targetTab;
+        const panelId = tab.getAttribute('aria-controls');
+        const panel = document.getElementById(panelId);
+        const baseLabel = tab.getAttribute('data-label') || tab.textContent.replace(/^✓\s*/, '');
+
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        tab.textContent = isSelected ? `✓ ${baseLabel}` : baseLabel;
+
+        if (panel) {
+          panel.hidden = !isSelected;
+        }
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab));
+
+      tab.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const nextTab = tabs[(index + 1) % tabs.length];
+          selectTab(nextTab);
+          nextTab.focus();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prevTab = tabs[(index - 1 + tabs.length) % tabs.length];
+          selectTab(prevTab);
+          prevTab.focus();
+        }
+      });
+    });
+  });
+}
+
+// [컴포넌트 2] 재사용 가능한 아코디언 (Accordion)
+function initAccordions() {
+  const accordions = document.querySelectorAll('[data-ui="accordion"]');
+
+  accordions.forEach(accordion => {
+    const triggers = Array.from(accordion.querySelectorAll('.ui-accordion-trigger'));
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => {
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+        const nextState = !isExpanded;
+        const panelId = trigger.getAttribute('aria-controls');
+        const panel = document.getElementById(panelId);
+        const badge = trigger.querySelector('.acc-badge');
+
+        trigger.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+        if (badge) {
+          badge.textContent = nextState ? '▲ 접기' : '▼ 펼치기';
+        }
+        if (panel) {
+          panel.hidden = !nextState;
+        }
+      });
+
+      trigger.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          triggers[(index + 1) % triggers.length].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          triggers[(index - 1 + triggers.length) % triggers.length].focus();
+        }
+      });
+    });
+  });
+}
+
+// [컴포넌트 3] 재사용 가능한 모달 대화상자 (Modal)
+function initModals() {
+  const nutritionDetails = {
+    diet: {
+      title: '🥗 다이어트 식단 상세 영양 성분표',
+      items: [
+        '<strong>1일 총 열량:</strong> 1,180 kcal (기초대사량 맞춤 저열량 설계)',
+        '<strong>탄수화물 · 단백질 · 지방 비율:</strong> 35% : 40% : 25%',
+        '<strong>핵심 식이섬유:</strong> 28g 이상 (포만감 유지 및 혈당 스파이크 완화)',
+        '<strong>대표 구성 메뉴:</strong> 수비드 닭가슴살 퀴노아 볼, 아보카도 연어 샐러드'
+      ]
+    },
+    muscle: {
+      title: '🥩 벌크업 식단 상세 영양 성분표',
+      items: [
+        '<strong>1일 총 열량:</strong> 2,450 kcal (근성장 목적 고영양 설계)',
+        '<strong>탄수화물 · 단백질 · 지방 비율:</strong> 45% : 35% : 20%',
+        '<strong>순수 단백질 함량:</strong> 1일 165g 이상 제공',
+        '<strong>대표 구성 메뉴:</strong> 소고기 우둔살 스테이크 현미 도시락, 구운 연어·고구마 팩'
+      ]
+    },
+    health: {
+      title: '🥑 건강 유지 식단 상세 영양 성분표',
+      items: [
+        '<strong>1일 총 열량:</strong> 1,850 kcal (성인 평균 권장 칼로리 균형 설계)',
+        '<strong>탄수화물 · 단백질 · 지방 비율:</strong> 45% : 25% : 30% (불포화 지방 중심)',
+        '<strong>나트륨 제한:</strong> 1일 1,800mg 이하 저염 조리 원칙 적용',
+        '<strong>대표 구성 메뉴:</strong> 올리브유 병아리콩 샐러드, 통곡물 닭가슴살 샌드위치'
+      ]
+    }
+  };
+
+  let activeModal = null;
+  let lastTriggerBtn = null;
+
+  function openModal(modal, triggerBtn) {
+    // 영양 성분표 모달인 경우 클릭한 버튼의 data-diet 속성에 맞춰 내용 갱신
+    const dietKey = triggerBtn.getAttribute('data-diet');
+    if (dietKey && nutritionDetails[dietKey]) {
+      const info = nutritionDetails[dietKey];
+      document.getElementById('nutritionModalTitle').textContent = info.title;
+      document.getElementById('nutritionModalBody').innerHTML =
+        `<p>선택하신 맞춤 식단의 1일 기준 영양 분석 정보입니다.</p><ul>${info.items.map(li => `<li>${li}</li>`).join('')}</ul>`;
+    }
+
+    lastTriggerBtn = triggerBtn;
+    activeModal = modal;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    const closeBtn = modal.querySelector('[data-modal-close]');
+    if (closeBtn) {
+      closeBtn.focus();
+    }
+  }
+
+  function closeModal() {
+    if (!activeModal) return;
+    activeModal.hidden = true;
+    document.body.style.overflow = '';
+    activeModal = null;
+
+    if (lastTriggerBtn) {
+      lastTriggerBtn.focus();
+      lastTriggerBtn = null;
+    }
+  }
+
+  // 모달 열기 버튼 연결
+  document.querySelectorAll('[data-modal-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-modal-target');
+      const modal = document.getElementById(targetId);
+      if (modal) {
+        openModal(modal, btn);
+      }
+    });
+  });
+
+  // 모달 닫기 버튼 및 배경 클릭 연결
+  document.querySelectorAll('.ui-modal').forEach(modal => {
+    modal.querySelectorAll('[data-modal-close]').forEach(closeBtn => {
+      closeBtn.addEventListener('click', closeModal);
+    });
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+  });
+
+  // Esc 키 닫기 및 모달 내부 초점 가두기(Focus Trap)
+  document.addEventListener('keydown', e => {
+    if (!activeModal) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = Array.from(activeModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'));
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
+// 페이지 로드 시 3종 UI 컴포넌트 실행
+initTabs();
+initAccordions();
+initModals();
+
+/* ============================================================
+   2. 모바일 메뉴 열기/닫기 및 반응형 제어
+============================================================ */
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mainNav = document.getElementById('mainNav');
 const navLinks = document.querySelectorAll('#mainNav a');
@@ -32,9 +244,9 @@ window.addEventListener('resize', () => {
   }
 });
 
-/* ------------------------------------------------
-   2. 현재 위치 표시 (클릭 · 스크롤 · 새로고침 · 뒤로 가기)
-------------------------------------------------- */
+/* ============================================================
+   3. 현재 위치 표시 (클릭 · 스크롤 · 새로고침 · 뒤로 가기)
+============================================================ */
 const sections = document.querySelectorAll('section');
 let isManualNavigating = false;
 
@@ -103,45 +315,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ------------------------------------------------
-   3. 추천 식단 탭 UI (키보드 화살표 이동 및 선택 기호 표시)
-------------------------------------------------- */
-const tabBtns = document.querySelectorAll('.tab-btn');
-const tabContents = document.querySelectorAll('.tab-content');
-const tabLabels = ['🥗 다이어트 식단', '🥩 벌크업 식단', '🥑 건강 유지 식단'];
-
-function activateTab(index) {
-  tabBtns.forEach((btn, i) => {
-    const isSelected = i === index;
-    btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-    btn.setAttribute('tabindex', isSelected ? '0' : '-1');
-    btn.textContent = isSelected ? `✓ ${tabLabels[i]}` : tabLabels[i];
-  });
-
-  tabContents.forEach((panel, i) => {
-    panel.hidden = i !== index;
-  });
-}
-
-tabBtns.forEach((btn, index) => {
-  btn.addEventListener('click', () => activateTab(index));
-
-  btn.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') {
-      const next = (index + 1) % tabBtns.length;
-      activateTab(next);
-      tabBtns[next].focus();
-    } else if (e.key === 'ArrowLeft') {
-      const prev = (index - 1 + tabBtns.length) % tabBtns.length;
-      activateTab(prev);
-      tabBtns[prev].focus();
-    }
-  });
-});
-
-/* ------------------------------------------------
-   4. 폼 조건부 입력 · 실시간 검증 · 제출 상태 처리
-------------------------------------------------- */
+/* ============================================================
+   4. 무료 체험 신청 폼 조건부 입력 · 실시간 검증 · 제출 상태 처리
+============================================================ */
 const applyForm = document.getElementById('applyForm');
 const nameInput = document.getElementById('userName');
 const emailInput = document.getElementById('userEmail');
@@ -267,7 +443,6 @@ applyForm.addEventListener('submit', function(e) {
 
     document.getElementById('step1-input').classList.remove('active');
     document.getElementById('step2-confirm').classList.add('active');
-    // 키보드 사용자를 위해 다음 단계 제목으로 초점 이동
     document.getElementById('step2Heading').focus();
   }, 1000);
 });
@@ -278,9 +453,9 @@ document.getElementById('btnEdit').addEventListener('click', () => {
   nameInput.focus();
 });
 
-/* ------------------------------------------------
-   5. 목록 필터링 및 결과 안내 (접근 가능한 버튼 이름 포함)
-------------------------------------------------- */
+/* ============================================================
+   5. 신청 내역 목록 필터링 및 결과 안내
+============================================================ */
 let historyData = [];
 let currentFilter = 'all';
 
@@ -371,7 +546,6 @@ function renderHistory() {
       cancelBtn.type = 'button';
       cancelBtn.className = 'btn-cancel';
       cancelBtn.textContent = '✕ 신청 취소';
-      // 11주차: 스크린 리더 사용자가 어떤 항목을 취소하는지 알 수 있도록 구체적 레이블 부여
       cancelBtn.setAttribute('aria-label', `${item.name}님의 ${item.goalText} 신청 취소`);
       cancelBtn.addEventListener('click', () => {
         historyData = historyData.filter(h => h.id !== item.id);
