@@ -11,14 +11,10 @@
     main { width: 90%; max-width: 960px; margin: 30px auto; }
     img { max-width: 100%; height: auto; display: block; }
 
-    /* 스크린 리더 전용 보조 텍스트 */
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-    /* 11주차: 키보드 사용자를 위한 본문 바로가기(Skip Link) */
-    .skip-link { position: absolute; top: -60px; left: 12px; background-color: #14532d; color: #ffffff; padding: 10px 16px; border-radius: 6px; font-weight: bold; z-index: 2000; text-decoration: none; border: 2px solid #fbbf24; }
+    /* 본문 바로가기(Skip Link) 및 고대비 초점 표시 */
+    .skip-link { position: absolute; top: -60px; left: 12px; background-color: #14532d; color: #ffffff; padding: 10px 16px; border-radius: 6px; font-weight: bold; z-index: 3000; text-decoration: none; border: 2px solid #fbbf24; }
     .skip-link:focus { top: 12px; }
 
-    /* 11주차: 모든 인터랙티브 요소의 고대비 키보드 초점 표시 */
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible {
       outline: 3px solid #d97706;
       outline-offset: 2px;
@@ -28,41 +24,73 @@
       outline-offset: 2px;
     }
 
-    /* 상단 고정 헤더 (명도 대비 7:1 이상 확보) */
+    /* 상단 고정 헤더 및 내비게이션 */
     header { background-color: #1b5e20; color: #ffffff; padding: 18px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12); position: sticky; top: 0; z-index: 1000; }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; gap: 12px; }
     .header-top h1 { font-size: 1.7rem; margin: 0; }
     header p { text-align: center; font-size: 0.95rem; color: #f0fdf4; margin-top: 8px; }
 
-    /* 모바일 메뉴 버튼 */
     #mobileMenuBtn { display: none; background-color: #14532d; border: 2px solid #ffffff; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
     #mobileMenuBtn:hover { background-color: #052e16; }
 
     nav { width: 100%; max-width: 960px; margin: 14px auto 0; }
-    nav ul { list-style: none; display: flex; justify-content: center; gap: 12px; }
-    nav a { color: #ffffff; text-decoration: none; font-weight: bold; padding: 8px 18px; background-color: #14532d; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 20px; display: inline-block; transition: all 0.2s; }
+    nav ul { list-style: none; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    nav a { color: #ffffff; text-decoration: none; font-weight: bold; padding: 8px 16px; background-color: #14532d; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 20px; display: inline-block; transition: all 0.2s; }
     nav a:hover { background-color: #052e16; border-color: #ffffff; }
-
-    /* 현재 위치 표시: 배경색 반전 + 밑줄 + aria-current */
     nav a[aria-current="page"] { background-color: #ffffff; color: #14532d; border-color: #ffffff; text-decoration: underline; text-underline-offset: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
     section { background-color: #ffffff; margin-bottom: 30px; padding: 30px; border-radius: 12px; border: 1px solid #cbd5e1; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
     h2 { font-size: 1.55rem; color: #14532d; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; margin-bottom: 20px; }
 
-    /* 추천 식단 탭 UI (명도 대비 및 선택 기호 강화) */
-    .tab-menu { display: flex; gap: 10px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; }
-    .tab-btn:hover { background-color: #dcedc8; }
-    .tab-btn[aria-selected="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
-    .tab-content { padding: 20px; background-color: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 8px; color: #1f2937; }
-    .tab-content[hidden] { display: none; }
+    /* ============================================================
+       12주차 재사용 UI 컴포넌트 1: 탭 (Tabs)
+    ============================================================ */
+    .ui-tab-list { display: flex; gap: 10px; margin-bottom: 16px; }
+    .ui-tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; }
+    .ui-tab-btn:hover { background-color: #dcedc8; }
+    .ui-tab-btn[aria-selected="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
+    .ui-tab-panel { padding: 20px; background-color: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 8px; color: #1f2937; }
+    .ui-tab-panel[hidden] { display: none; }
 
-    /* 단계별 흐름 컨테이너 */
+    .btn-detail { margin-top: 14px; padding: 10px 16px; background-color: #ffffff; color: #14532d; border: 2px solid #14532d; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: all 0.2s; }
+    .btn-detail:hover { background-color: #14532d; color: #ffffff; }
+
+    /* ============================================================
+       12주차 재사용 UI 컴포넌트 2: 아코디언 (Accordion)
+    ============================================================ */
+    .ui-accordion { display: flex; flex-direction: column; gap: 10px; }
+    .ui-accordion-item { border: 1.5px solid #94a3b8; border-radius: 8px; overflow: hidden; background-color: #ffffff; }
+    .ui-accordion-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 18px; background-color: #f8fafc; border: none; text-align: left; font-size: 1rem; font-weight: bold; color: #1f2937; cursor: pointer; transition: background-color 0.2s; }
+    .ui-accordion-trigger:hover { background-color: #f1f8e9; }
+    .ui-accordion-trigger[aria-expanded="true"] { background-color: #14532d; color: #ffffff; }
+    .acc-badge { font-size: 0.85rem; padding: 3px 10px; border-radius: 12px; background-color: #e2e8f0; color: #1f2937; white-space: nowrap; }
+    .ui-accordion-trigger[aria-expanded="true"] .acc-badge { background-color: #ffffff; color: #14532d; }
+    .ui-accordion-panel { padding: 18px; background-color: #ffffff; color: #1f2937; border-top: 1px solid #cbd5e1; line-height: 1.65; }
+    .ui-accordion-panel[hidden] { display: none; }
+
+    /* ============================================================
+       12주차 재사용 UI 컴포넌트 3: 모달 대화상자 (Modal)
+    ============================================================ */
+    .ui-modal { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.65); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 2000; }
+    .ui-modal[hidden] { display: none; }
+    .ui-modal-dialog { width: 100%; max-width: 500px; background-color: #ffffff; border-radius: 12px; border: 2px solid #14532d; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28); overflow: hidden; animation: fadeIn 0.2s; }
+    .ui-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: #14532d; color: #ffffff; }
+    .ui-modal-header h3 { font-size: 1.15rem; margin: 0; }
+    .ui-modal-close-icon { background: none; border: 1.5px solid #ffffff; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+    .ui-modal-close-icon:hover { background-color: #ffffff; color: #14532d; }
+    .ui-modal-body { padding: 22px 20px; color: #1f2937; line-height: 1.65; }
+    .ui-modal-body ul { margin-left: 20px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .ui-modal-footer { padding: 14px 20px; background-color: #f1f5f9; border-top: 1px solid #cbd5e1; text-align: right; }
+
+    /* 단계별 흐름 및 폼 UI */
     .step-container { display: none; }
     .step-container.active { display: block; animation: fadeIn 0.3s; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 폼 UI 및 입력 피드백 */
+    .section-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .btn-guide { padding: 7px 13px; background-color: #f1f8e9; color: #14532d; border: 1.5px solid #2e7d32; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; }
+    .btn-guide:hover { background-color: #dcedc8; }
+
     #contact form { display: flex; flex-direction: column; gap: 18px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     fieldset.form-group { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; }
@@ -117,14 +145,13 @@
       nav a { display: block; text-align: center; width: 100%; border-radius: 8px; }
 
       section { padding: 22px 18px; scroll-margin-top: 80px; }
-      .tab-menu, .btn-group { flex-direction: column; }
+      .ui-tab-list, .btn-group { flex-direction: column; }
       .history-item { flex-direction: column; align-items: flex-start; }
-      .btn-cancel { width: 100%; }
+      .btn-cancel, .btn-detail { width: 100%; }
     }
   </style>
 </head>
 <body>
-  <!-- 11주차: 키보드 본문 바로가기 링크 -->
   <a href="#mainContent" class="skip-link">본문 바로가기</a>
 
   <header>
@@ -138,44 +165,103 @@
       <ul>
         <li><a href="#about" aria-current="page">서비스 소개</a></li>
         <li><a href="#tabs">추천 식단</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
         <li><a href="#contact">무료 체험 신청</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="mainContent" tabindex="-1">
+    <!-- 1. 서비스 소개 -->
     <section id="about">
       <h2>서비스 소개</h2>
       <p>NutriAI는 사용자의 건강 데이터와 식습관 취향을 분석하여 최적의 영양 밸런스 식단을 제안하는 AI 퍼스널 케어 서비스입니다.</p>
       <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600" alt="신선한 채소 샐러드, 견과류, 단백질 식재료가 균형 있게 담긴 건강 식단 예시 사진" style="border-radius: 8px; margin-top: 15px;">
     </section>
 
+    <!-- 2. 재사용 UI 컴포넌트 ①: 탭 (Tabs) + 모달 트리거 -->
     <section id="tabs">
       <h2>맞춤형 추천 식단</h2>
-      <div class="tab-menu" role="tablist" aria-label="건강 목표별 추천 식단 선택">
-        <button type="button" class="tab-btn" id="tabBtn1" role="tab" aria-selected="true" aria-controls="tab1">✓ 🥗 다이어트 식단</button>
-        <button type="button" class="tab-btn" id="tabBtn2" role="tab" aria-selected="false" aria-controls="tab2">🥩 벌크업 식단</button>
-        <button type="button" class="tab-btn" id="tabBtn3" role="tab" aria-selected="false" aria-controls="tab3">🥑 건강 유지 식단</button>
-      </div>
-      <div id="tab1" class="tab-content" role="tabpanel" aria-labelledby="tabBtn1">
-        <strong>[칼로리 컷팅 샐러드 팩]</strong><br>포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.
-      </div>
-      <div id="tab2" class="tab-content" role="tabpanel" aria-labelledby="tabBtn2" hidden>
-        <strong>[고단백 육류·해산물 팩]</strong><br>근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.
-      </div>
-      <div id="tab3" class="tab-content" role="tabpanel" aria-labelledby="tabBtn3" hidden>
-        <strong>[지중해식 밸런스 팩]</strong><br>불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.
+      <div class="ui-tabs" data-ui="tabs">
+        <div class="ui-tab-list" role="tablist" aria-label="건강 목표별 추천 식단 선택">
+          <button type="button" class="ui-tab-btn" id="tabBtn1" role="tab" aria-selected="true" aria-controls="tab1" data-label="🥗 다이어트 식단">✓ 🥗 다이어트 식단</button>
+          <button type="button" class="ui-tab-btn" id="tabBtn2" role="tab" aria-selected="false" aria-controls="tab2" data-label="🥩 벌크업 식단">🥩 벌크업 식단</button>
+          <button type="button" class="ui-tab-btn" id="tabBtn3" role="tab" aria-selected="false" aria-controls="tab3" data-label="🥑 건강 유지 식단">🥑 건강 유지 식단</button>
+        </div>
+
+        <div id="tab1" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn1">
+          <strong>[칼로리 컷팅 샐러드 팩]</strong><br>
+          포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.<br>
+          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="diet">📊 다이어트 식단 상세 영양 성분표 보기</button>
+        </div>
+
+        <div id="tab2" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn2" hidden>
+          <strong>[고단백 육류·해산물 팩]</strong><br>
+          근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.<br>
+          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="muscle">📊 벌크업 식단 상세 영양 성분표 보기</button>
+        </div>
+
+        <div id="tab3" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn3" hidden>
+          <strong>[지중해식 밸런스 팩]</strong><br>
+          불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.<br>
+          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="health">📊 건강 유지 식단 상세 영양 성분표 보기</button>
+        </div>
       </div>
     </section>
 
+    <!-- 3. 재사용 UI 컴포넌트 ②: 아코디언 (Accordion) -->
+    <section id="faq">
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="ui-accordion" data-ui="accordion">
+        <div class="ui-accordion-item">
+          <h3>
+            <button type="button" class="ui-accordion-trigger" aria-expanded="false" aria-controls="faqPanel1">
+              <span>Q1. 알레르기가 있는 식재료는 어떻게 제외되나요?</span>
+              <span class="acc-badge" aria-hidden="true">▼ 펼치기</span>
+            </button>
+          </h3>
+          <div id="faqPanel1" class="ui-accordion-panel" hidden>
+            무료 체험 신청 폼에서 <strong>‘알레르기가 있습니다’</strong>를 체크하고 유발 식품을 입력하시면, NutriAI 분석 엔진이 해당 식재료와 교차 오염 가능성이 있는 메뉴를 자동으로 제외한 대체 식단표를 구성합니다.
+          </div>
+        </div>
+
+        <div class="ui-accordion-item">
+          <h3>
+            <button type="button" class="ui-accordion-trigger" aria-expanded="false" aria-controls="faqPanel2">
+              <span>Q2. 7일 무료 체험 후 자동으로 유료 결제되나요?</span>
+              <span class="acc-badge" aria-hidden="true">▼ 펼치기</span>
+            </button>
+          </h3>
+          <div id="faqPanel2" class="ui-accordion-panel" hidden>
+            아니요, 7일 무료 체험은 별도의 결제 수단 등록 없이 이메일로 맞춤 식단 리포트를 받아보는 서비스이므로 <strong>자동 결제가 절대 발생하지 않습니다.</strong>
+          </div>
+        </div>
+
+        <div class="ui-accordion-item">
+          <h3>
+            <button type="button" class="ui-accordion-trigger" aria-expanded="false" aria-controls="faqPanel3">
+              <span>Q3. 신청한 건강 목표를 중간에 변경하거나 취소할 수 있나요?</span>
+              <span class="acc-badge" aria-hidden="true">▼ 펼치기</span>
+            </button>
+          </h3>
+          <div id="faqPanel3" class="ui-accordion-panel" hidden>
+            신청 완료 화면 하단의 <strong>‘나의 신청 내역 탐색’</strong> 영역에서 목표별 필터로 내역을 조회하고, 각 항목의 <strong>‘✕ 신청 취소’</strong> 버튼을 눌러 언제든 취소하거나 새로운 목표로 추가 신청할 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 무료 체험 신청 폼 -->
     <section id="contact">
       <h2>7일 무료 체험 신청하기</h2>
 
-      <!-- [Step 1] 입력 화면 -->
       <div id="step1-input" class="step-container active">
-        <form id="applyForm" novalidate>
+        <div class="section-toolbar">
           <p class="help-text"><span class="required" aria-hidden="true">*</span> 표시는 필수 입력 항목입니다.</p>
+          <button type="button" class="btn-guide" data-modal-target="guideModal">📋 7일 무료 체험 진행 안내</button>
+        </div>
 
+        <form id="applyForm" novalidate>
           <div class="form-group">
             <label for="userName">이름 <span class="required" aria-hidden="true">*</span></label>
             <span id="userNameHelp" class="help-text">식단 리포트에 표기될 성함을 입력해주세요.</span>
@@ -199,7 +285,6 @@
             </select>
           </div>
 
-          <!-- 조건부 입력 (fieldset/legend로 그룹화) -->
           <fieldset class="form-group">
             <legend>식이 알레르기 여부 (선택 사항)</legend>
             <span id="allergyHelp" class="help-text">특정 식재료 알레르기가 있다면 체크 후 상세 내용을 입력해주세요.</span>
@@ -213,7 +298,6 @@
             </div>
           </fieldset>
 
-          <!-- 실시간 글자 수 및 유효성 피드백 -->
           <div class="form-group">
             <label for="requestDetails">추가 요청사항 <span class="required" aria-hidden="true">*</span></label>
             <span id="requestHelp" class="help-text">원하는 식단 스타일이나 기피 음식을 10자 이상 100자 이내로 적어주세요.</span>
@@ -267,6 +351,44 @@
       </div>
     </section>
   </main>
+
+  <!-- ============================================================
+       12주차 재사용 UI 컴포넌트 3: 모달 대화상자 2종 (공통 클래스/JS 공유)
+  ============================================================ -->
+  <!-- 모달 A: 추천 식단 상세 영양 성분표 -->
+  <div id="nutritionModal" class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="nutritionModalTitle" hidden>
+    <div class="ui-modal-dialog">
+      <div class="ui-modal-header">
+        <h3 id="nutritionModalTitle">식단 상세 영양 성분표</h3>
+        <button type="button" class="ui-modal-close-icon" data-modal-close aria-label="영양 성분표 모달 닫기">✕ 닫기</button>
+      </div>
+      <div class="ui-modal-body" id="nutritionModalBody"></div>
+      <div class="ui-modal-footer">
+        <button type="button" class="btn-primary" data-modal-close style="width: auto; padding: 10px 20px;">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 B: 7일 무료 체험 진행 안내 -->
+  <div id="guideModal" class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" hidden>
+    <div class="ui-modal-dialog">
+      <div class="ui-modal-header">
+        <h3 id="guideModalTitle">7일 무료 체험 진행 안내</h3>
+        <button type="button" class="ui-modal-close-icon" data-modal-close aria-label="체험 안내 모달 닫기">✕ 닫기</button>
+      </div>
+      <div class="ui-modal-body">
+        <p><strong>NutriAI 7일 무료 체험은 다음 순서로 진행됩니다.</strong></p>
+        <ul>
+          <li><strong>1단계 (정보 입력):</strong> 이름, 이메일, 건강 목표와 알레르기·요청사항을 작성합니다.</li>
+          <li><strong>2단계 (내용 확인):</strong> 입력한 정보를 최종 점검하고 필요 시 이전 단계로 돌아가 수정합니다.</li>
+          <li><strong>3단계 (신청 완료):</strong> 신청 내역이 목록에 저장되며 목표별 필터 조회 및 취소가 가능합니다.</li>
+        </ul>
+      </div>
+      <div class="ui-modal-footer">
+        <button type="button" class="btn-primary" data-modal-close style="width: auto; padding: 10px 20px;">확인</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <p>&copy; 2026 NutriAI. All rights reserved.</p>
