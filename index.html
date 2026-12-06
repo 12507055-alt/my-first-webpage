@@ -42,9 +42,7 @@
     section { background-color: #ffffff; margin-bottom: 30px; padding: 30px; border-radius: 12px; border: 1px solid #cbd5e1; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
     h2 { font-size: 1.55rem; color: #14532d; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; margin-bottom: 20px; }
 
-    /* ============================================================
-       12주차 재사용 UI 컴포넌트 1: 탭 (Tabs)
-    ============================================================ */
+    /* 재사용 UI 컴포넌트 1: 탭 (Tabs) */
     .ui-tab-list { display: flex; gap: 10px; margin-bottom: 16px; }
     .ui-tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; }
     .ui-tab-btn:hover { background-color: #dcedc8; }
@@ -55,9 +53,7 @@
     .btn-detail { margin-top: 14px; padding: 10px 16px; background-color: #ffffff; color: #14532d; border: 2px solid #14532d; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: all 0.2s; }
     .btn-detail:hover { background-color: #14532d; color: #ffffff; }
 
-    /* ============================================================
-       12주차 재사용 UI 컴포넌트 2: 아코디언 (Accordion)
-    ============================================================ */
+    /* 재사용 UI 컴포넌트 2: 아코디언 (Accordion) */
     .ui-accordion { display: flex; flex-direction: column; gap: 10px; }
     .ui-accordion-item { border: 1.5px solid #94a3b8; border-radius: 8px; overflow: hidden; background-color: #ffffff; }
     .ui-accordion-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 18px; background-color: #f8fafc; border: none; text-align: left; font-size: 1rem; font-weight: bold; color: #1f2937; cursor: pointer; transition: background-color 0.2s; }
@@ -68,9 +64,7 @@
     .ui-accordion-panel { padding: 18px; background-color: #ffffff; color: #1f2937; border-top: 1px solid #cbd5e1; line-height: 1.65; }
     .ui-accordion-panel[hidden] { display: none; }
 
-    /* ============================================================
-       12주차 재사용 UI 컴포넌트 3: 모달 대화상자 (Modal)
-    ============================================================ */
+    /* 재사용 UI 컴포넌트 3: 모달 대화상자 (Modal) */
     .ui-modal { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.65); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 2000; }
     .ui-modal[hidden] { display: none; }
     .ui-modal-dialog { width: 100%; max-width: 500px; background-color: #ffffff; border-radius: 12px; border: 2px solid #14532d; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28); overflow: hidden; animation: fadeIn 0.2s; }
@@ -81,6 +75,16 @@
     .ui-modal-body { padding: 22px 20px; color: #1f2937; line-height: 1.65; }
     .ui-modal-body ul { margin-left: 20px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .ui-modal-footer { padding: 14px 20px; background-color: #f1f5f9; border-top: 1px solid #cbd5e1; text-align: right; }
+
+    /* 13주차: 상태 복구 안내 배너 및 임시 보관 표시 */
+    .recovery-banner { display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background-color: #eff6ff; border: 1.5px solid #1d4ed8; color: #1e3a8a; padding: 14px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.94rem; font-weight: 600; }
+    .recovery-banner.show { display: flex; }
+    .btn-banner-reset { background-color: #1e3a8a; color: #ffffff; border: none; padding: 7px 13px; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .btn-banner-reset:hover { background-color: #172554; }
+
+    .autosave-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.86rem; color: #334155; }
+    .btn-text-reset { background: none; border: 1px solid #64748b; color: #334155; padding: 4px 10px; border-radius: 4px; font-size: 0.84rem; font-weight: bold; cursor: pointer; }
+    .btn-text-reset:hover { background-color: #e2e8f0; color: #0f172a; }
 
     /* 단계별 흐름 및 폼 UI */
     .step-container { display: none; }
@@ -98,6 +102,7 @@
     label { font-weight: bold; font-size: 0.95rem; color: #1f2937; }
     .required { color: #b91c1c; margin-left: 4px; }
     .help-text { font-size: 0.88rem; color: #374151; }
+    .field-feedback { font-size: 0.88rem; font-weight: bold; min-height: 1.2em; }
 
     input[type="text"], input[type="email"], select, textarea { width: 100%; padding: 12px; border: 1.5px solid #64748b; border-radius: 6px; font-size: 1rem; color: #111827; background-color: #ffffff; }
     textarea { resize: vertical; }
@@ -147,7 +152,7 @@
       section { padding: 22px 18px; scroll-margin-top: 80px; }
       .ui-tab-list, .btn-group { flex-direction: column; }
       .history-item { flex-direction: column; align-items: flex-start; }
-      .btn-cancel, .btn-detail { width: 100%; }
+      .btn-cancel, .btn-detail, .btn-banner-reset { width: 100%; }
     }
   </style>
 </head>
@@ -251,11 +256,22 @@
       </div>
     </section>
 
-    <!-- 4. 무료 체험 신청 폼 -->
+    <!-- 4. 무료 체험 신청 폼 (13주차 작성 상태 복구 포함) -->
     <section id="contact">
       <h2>7일 무료 체험 신청하기</h2>
 
+      <!-- 13주차: 새로고침 후 작성 상태 복구 안내 배너 -->
+      <div id="recoveryBanner" class="recovery-banner" role="status" aria-live="polite">
+        <span id="recoveryBannerText">🔄 이전 세션에서 작성 중이던 신청 내용을 복구했습니다.</span>
+        <button type="button" id="btnBannerReset" class="btn-banner-reset">처음부터 다시 시작</button>
+      </div>
+
       <div id="step1-input" class="step-container active">
+        <div class="autosave-bar">
+          <span id="autosaveStatus" aria-live="polite">💾 작성 중인 내용은 현재 탭에서 자동 임시 보관됩니다.</span>
+          <button type="button" id="btnResetDraft" class="btn-text-reset">입력 초기화</button>
+        </div>
+
         <div class="section-toolbar">
           <p class="help-text"><span class="required" aria-hidden="true">*</span> 표시는 필수 입력 항목입니다.</p>
           <button type="button" class="btn-guide" data-modal-target="guideModal">📋 7일 무료 체험 진행 안내</button>
@@ -271,7 +287,8 @@
           <div class="form-group">
             <label for="userEmail">이메일 <span class="required" aria-hidden="true">*</span></label>
             <span id="userEmailHelp" class="help-text">맞춤 식단표와 영양 분석 리포트를 받을 이메일 주소입니다.</span>
-            <input type="email" id="userEmail" required aria-required="true" aria-describedby="userEmailHelp" placeholder="예: nutri@example.com">
+            <input type="email" id="userEmail" required aria-required="true" aria-describedby="userEmailHelp emailFeedback" placeholder="예: nutri@example.com">
+            <span id="emailFeedback" class="field-feedback" aria-live="polite"></span>
           </div>
 
           <div class="form-group">
@@ -303,7 +320,7 @@
             <span id="requestHelp" class="help-text">원하는 식단 스타일이나 기피 음식을 10자 이상 100자 이내로 적어주세요.</span>
             <textarea id="requestDetails" rows="3" required aria-required="true" aria-describedby="requestHelp requestFeedback" placeholder="예: 평소 소화가 잘 안 돼서 자극적이지 않은 식단을 원해요." maxlength="100"></textarea>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span id="requestFeedback" aria-live="polite" style="font-size: 0.88rem; font-weight: bold;"></span>
+              <span id="requestFeedback" class="field-feedback" aria-live="polite"></span>
               <span id="charCount" style="font-size: 0.88rem; color: #374151; font-weight: bold;">0/100자</span>
             </div>
           </div>
@@ -332,7 +349,7 @@
       <div id="step3-complete" class="step-container" style="text-align: center;">
         <h3 id="step3Heading" tabindex="-1" style="color: #14532d; margin-bottom: 10px;">🎉 신청이 완료되었습니다!</h3>
         <p style="margin-bottom: 18px;"><strong id="finalName"></strong>님, 맞춤 식단 분석 리포트가 곧 발송됩니다.</p>
-        <button type="button" id="btnRestart" class="btn-primary">추가 신청하기 (입력 폼 초기화)</button>
+        <button type="button" id="btnRestart" class="btn-primary">처음부터 다시 시작 (추가 신청하기)</button>
 
         <div class="history-section">
           <h4 style="color: #14532d; font-size: 1.2rem; text-align: center;">📌 나의 신청 내역 탐색</h4>
@@ -352,9 +369,6 @@
     </section>
   </main>
 
-  <!-- ============================================================
-       12주차 재사용 UI 컴포넌트 3: 모달 대화상자 2종 (공통 클래스/JS 공유)
-  ============================================================ -->
   <!-- 모달 A: 추천 식단 상세 영양 성분표 -->
   <div id="nutritionModal" class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="nutritionModalTitle" hidden>
     <div class="ui-modal-dialog">
@@ -379,9 +393,9 @@
       <div class="ui-modal-body">
         <p><strong>NutriAI 7일 무료 체험은 다음 순서로 진행됩니다.</strong></p>
         <ul>
-          <li><strong>1단계 (정보 입력):</strong> 이름, 이메일, 건강 목표와 알레르기·요청사항을 작성합니다.</li>
+          <li><strong>1단계 (정보 입력):</strong> 이름, 이메일, 건강 목표와 알레르기·요청사항을 작성합니다. (새로고침 시 자동 복구)</li>
           <li><strong>2단계 (내용 확인):</strong> 입력한 정보를 최종 점검하고 필요 시 이전 단계로 돌아가 수정합니다.</li>
-          <li><strong>3단계 (신청 완료):</strong> 신청 내역이 목록에 저장되며 목표별 필터 조회 및 취소가 가능합니다.</li>
+          <li><strong>3단계 (신청 완료):</strong> 임시 저장값이 삭제되고 신청 내역이 목록에 등록되어 필터 조회 및 취소가 가능합니다.</li>
         </ul>
       </div>
       <div class="ui-modal-footer">
