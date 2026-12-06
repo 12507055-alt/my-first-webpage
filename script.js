@@ -1,11 +1,7 @@
 /* ============================================================
-   1. 재사용 가능한 UI 컴포넌트 초기화 함수 (12주차 핵심)
-   - initTabs(): data-ui="tabs" 컨테이너를 모두 자동 초기화
-   - initAccordions(): data-ui="accordion" 컨테이너를 모두 자동 초기화
-   - initModals(): data-modal-target 버튼과 .ui-modal 대화상자를 연결
+   1. 재사용 가능한 UI 컴포넌트 초기화 함수 (탭 · 아코디언 · 모달)
 ============================================================ */
 
-// [컴포넌트 1] 재사용 가능한 탭 (Tabs)
 function initTabs() {
   const tabContainers = document.querySelectorAll('[data-ui="tabs"]');
 
@@ -48,7 +44,6 @@ function initTabs() {
   });
 }
 
-// [컴포넌트 2] 재사용 가능한 아코디언 (Accordion)
 function initAccordions() {
   const accordions = document.querySelectorAll('[data-ui="accordion"]');
 
@@ -85,7 +80,6 @@ function initAccordions() {
   });
 }
 
-// [컴포넌트 3] 재사용 가능한 모달 대화상자 (Modal)
 function initModals() {
   const nutritionDetails = {
     diet: {
@@ -121,7 +115,6 @@ function initModals() {
   let lastTriggerBtn = null;
 
   function openModal(modal, triggerBtn) {
-    // 영양 성분표 모달인 경우 클릭한 버튼의 data-diet 속성에 맞춰 내용 갱신
     const dietKey = triggerBtn.getAttribute('data-diet');
     if (dietKey && nutritionDetails[dietKey]) {
       const info = nutritionDetails[dietKey];
@@ -153,7 +146,6 @@ function initModals() {
     }
   }
 
-  // 모달 열기 버튼 연결
   document.querySelectorAll('[data-modal-target]').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-modal-target');
@@ -164,7 +156,6 @@ function initModals() {
     });
   });
 
-  // 모달 닫기 버튼 및 배경 클릭 연결
   document.querySelectorAll('.ui-modal').forEach(modal => {
     modal.querySelectorAll('[data-modal-close]').forEach(closeBtn => {
       closeBtn.addEventListener('click', closeModal);
@@ -177,7 +168,6 @@ function initModals() {
     });
   });
 
-  // Esc 키 닫기 및 모달 내부 초점 가두기(Focus Trap)
   document.addEventListener('keydown', e => {
     if (!activeModal) return;
 
@@ -205,7 +195,6 @@ function initModals() {
   });
 }
 
-// 페이지 로드 시 3종 UI 컴포넌트 실행
 initTabs();
 initAccordions();
 initModals();
@@ -307,20 +296,15 @@ window.addEventListener('hashchange', () => {
   }
 });
 
-window.addEventListener('DOMContentLoaded', () => {
-  if (window.location.hash) {
-    setActiveNav(window.location.hash);
-  } else {
-    syncNavWithScroll();
-  }
-});
-
 /* ============================================================
-   4. 무료 체험 신청 폼 조건부 입력 · 실시간 검증 · 제출 상태 처리
+   4. 무료 체험 신청 폼 · 검증 · 13주차 작성 상태 임시 보관 및 복구
 ============================================================ */
+const DRAFT_STORAGE_KEY = 'nutriai_apply_draft_v1';
+
 const applyForm = document.getElementById('applyForm');
 const nameInput = document.getElementById('userName');
 const emailInput = document.getElementById('userEmail');
+const emailFeedback = document.getElementById('emailFeedback');
 const goalSelect = document.getElementById('goal');
 const hasAllergy = document.getElementById('hasAllergy');
 const allergyInputBox = document.getElementById('allergyInputBox');
@@ -331,14 +315,24 @@ const charCount = document.getElementById('charCount');
 const errorMessage = document.getElementById('errorMessage');
 const btnNext = document.getElementById('btnNext');
 
-let isRequestValid = false;
+const recoveryBanner = document.getElementById('recoveryBanner');
+const recoveryBannerText = document.getElementById('recoveryBannerText');
+const btnBannerReset = document.getElementById('btnBannerReset');
+const btnResetDraft = document.getElementById('btnResetDraft');
+const autosaveStatus = document.getElementById('autosaveStatus');
 
-hasAllergy.addEventListener('change', e => {
-  if (e.target.checked) {
+let currentStep = 'step1'; // 'step1' 또는 'step2'
+let isRequestValid = false;
+let isEmailValid = false;
+
+function toggleAllergyField(checked, shouldFocus = false) {
+  if (checked) {
     allergyInputBox.style.display = 'block';
     allergyDetails.disabled = false;
     allergyDetails.setAttribute('aria-required', 'true');
-    allergyDetails.focus();
+    if (shouldFocus) {
+      allergyDetails.focus();
+    }
   } else {
     allergyInputBox.style.display = 'none';
     allergyDetails.disabled = true;
@@ -346,10 +340,31 @@ hasAllergy.addEventListener('change', e => {
     allergyDetails.removeAttribute('aria-invalid');
     allergyDetails.value = '';
   }
-});
+}
 
-requestDetails.addEventListener('input', e => {
-  const len = e.target.value.trim().length;
+function updateEmailValidationUI() {
+  const val = emailInput.value.trim();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (val.length === 0) {
+    emailFeedback.textContent = '';
+    emailInput.removeAttribute('aria-invalid');
+    isEmailValid = false;
+  } else if (!emailRegex.test(val)) {
+    emailFeedback.textContent = '❌ 올바른 이메일 형식을 입력해주세요. (예: nutri@example.com)';
+    emailFeedback.style.color = '#991b1b';
+    emailInput.setAttribute('aria-invalid', 'true');
+    isEmailValid = false;
+  } else {
+    emailFeedback.textContent = '✅ 올바른 이메일 형식입니다.';
+    emailFeedback.style.color = '#14532d';
+    emailInput.setAttribute('aria-invalid', 'false');
+    isEmailValid = true;
+  }
+}
+
+function updateRequestValidationUI() {
+  const len = requestDetails.value.trim().length;
   charCount.textContent = `${len}/100자`;
 
   if (len === 0) {
@@ -357,7 +372,7 @@ requestDetails.addEventListener('input', e => {
     requestDetails.removeAttribute('aria-invalid');
     isRequestValid = false;
   } else if (len < 10) {
-    requestFeedback.textContent = '❌ 최소 10자 이상 입력해주세요. (현재 ' + len + '자)';
+    requestFeedback.textContent = `❌ 최소 10자 이상 입력해주세요. (현재 ${len}자)`;
     requestFeedback.style.color = '#991b1b';
     requestDetails.setAttribute('aria-invalid', 'true');
     isRequestValid = false;
@@ -367,6 +382,144 @@ requestDetails.addEventListener('input', e => {
     requestDetails.setAttribute('aria-invalid', 'false');
     isRequestValid = true;
   }
+}
+
+function populateConfirmScreen() {
+  document.getElementById('confirmName').textContent = nameInput.value.trim();
+  document.getElementById('confirmEmail').textContent = emailInput.value.trim();
+  document.getElementById('confirmGoal').textContent =
+    goalSelect.selectedIndex > 0 ? goalSelect.options[goalSelect.selectedIndex].text : '';
+
+  let finalRequest = requestDetails.value.trim();
+  if (hasAllergy.checked && allergyDetails.value.trim()) {
+    finalRequest += ` [알레르기 주의: ${allergyDetails.value.trim()}]`;
+  }
+  document.getElementById('confirmRequest').textContent = finalRequest;
+}
+
+function showStep(stepName) {
+  document.getElementById('step1-input').classList.toggle('active', stepName === 'step1');
+  document.getElementById('step2-confirm').classList.toggle('active', stepName === 'step2');
+  document.getElementById('step3-complete').classList.toggle('active', stepName === 'step3');
+  if (stepName === 'step1' || stepName === 'step2') {
+    currentStep = stepName;
+  }
+}
+
+// 현재 탭(sessionStorage)에 작성 중인 입력값·선택값·진행 단계 저장
+function saveDraftState() {
+  const hasAnyValue =
+    nameInput.value.trim() !== '' ||
+    emailInput.value.trim() !== '' ||
+    goalSelect.value !== '' ||
+    hasAllergy.checked ||
+    allergyDetails.value.trim() !== '' ||
+    requestDetails.value.trim() !== '';
+
+  if (!hasAnyValue) {
+    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    autosaveStatus.textContent = '💾 작성 중인 내용은 현재 탭에서 자동 임시 보관됩니다.';
+    return;
+  }
+
+  const now = new Date();
+  const timeStr = now.toTimeString().slice(0, 8);
+
+  const draft = {
+    step: currentStep,
+    userName: nameInput.value,
+    userEmail: emailInput.value,
+    goal: goalSelect.value,
+    hasAllergy: hasAllergy.checked,
+    allergyDetails: allergyDetails.value,
+    requestDetails: requestDetails.value,
+    savedAt: timeStr
+  };
+
+  sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  autosaveStatus.textContent = `💾 임시 보관 완료 (${timeStr}) · 새로고침해도 이어서 작성할 수 있습니다.`;
+}
+
+// 임시 저장값 삭제 및 초기 상태 복귀
+function clearDraftAndResetForm(announceText) {
+  sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  applyForm.reset();
+  clearInvalidStates();
+  toggleAllergyField(false, false);
+
+  emailFeedback.textContent = '';
+  requestFeedback.textContent = '';
+  charCount.textContent = '0/100자';
+  isEmailValid = false;
+  isRequestValid = false;
+  errorMessage.style.display = 'none';
+
+  recoveryBanner.classList.remove('show');
+  autosaveStatus.textContent = announceText || '💾 임시 저장 내역이 삭제되고 입력 폼이 초기화되었습니다.';
+
+  showStep('step1');
+}
+
+// 새로고침 시 임시 저장된 작성 상태 복구
+function restoreDraftOnLoad() {
+  const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+  if (!raw) return;
+
+  try {
+    const draft = JSON.parse(raw);
+    nameInput.value = draft.userName || '';
+    emailInput.value = draft.userEmail || '';
+    goalSelect.value = draft.goal || '';
+    hasAllergy.checked = Boolean(draft.hasAllergy);
+    toggleAllergyField(hasAllergy.checked, false);
+    if (hasAllergy.checked) {
+      allergyDetails.value = draft.allergyDetails || '';
+    }
+    requestDetails.value = draft.requestDetails || '';
+
+    updateEmailValidationUI();
+    updateRequestValidationUI();
+
+    const targetStep = draft.step === 'step2' ? 'step2' : 'step1';
+    if (targetStep === 'step2') {
+      populateConfirmScreen();
+    }
+    showStep(targetStep);
+
+    const stepLabel = targetStep === 'step2' ? '2단계: 입력 내용 확인 화면' : '1단계: 신청 정보 입력 화면';
+    recoveryBannerText.textContent = `🔄 새로고침 전 작성 중이던 내용(${stepLabel})을 복구했습니다. 이어서 진행하거나 초기화할 수 있습니다.`;
+    recoveryBanner.classList.add('show');
+    autosaveStatus.textContent = `💾 복구된 임시 데이터 (${draft.savedAt || '방금 전'} 저장)`;
+  } catch (err) {
+    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  }
+}
+
+hasAllergy.addEventListener('change', e => {
+  toggleAllergyField(e.target.checked, true);
+  saveDraftState();
+});
+
+nameInput.addEventListener('input', saveDraftState);
+emailInput.addEventListener('input', () => {
+  updateEmailValidationUI();
+  saveDraftState();
+});
+goalSelect.addEventListener('change', saveDraftState);
+allergyDetails.addEventListener('input', saveDraftState);
+requestDetails.addEventListener('input', () => {
+  updateRequestValidationUI();
+  saveDraftState();
+});
+
+btnBannerReset.addEventListener('click', () => {
+  clearDraftAndResetForm('💾 복구된 임시 저장값을 지우고 처음부터 다시 시작합니다.');
+  nameInput.focus();
+});
+
+btnResetDraft.addEventListener('click', () => {
+  clearDraftAndResetForm('💾 작성 중인 임시 데이터를 초기화했습니다.');
+  nameInput.focus();
 });
 
 function showError(msg, focusTarget) {
@@ -397,8 +550,8 @@ applyForm.addEventListener('submit', function(e) {
     showError('❌ 필수 오류: 이름을 입력해주세요.', nameInput);
     return;
   }
-  if (!email) {
-    showError('❌ 필수 오류: 이메일 주소를 입력해주세요.', emailInput);
+  if (!email || !isEmailValid) {
+    showError('❌ 입력 오류: 올바른 이메일 주소를 입력해주세요.', emailInput);
     return;
   }
   if (!goal) {
@@ -428,68 +581,65 @@ applyForm.addEventListener('submit', function(e) {
       return;
     }
 
-    document.getElementById('confirmName').textContent = name;
-    document.getElementById('confirmEmail').textContent = email;
-    document.getElementById('confirmGoal').textContent = goalSelect.options[goalSelect.selectedIndex].text;
-
-    let finalRequest = reqVal;
-    if (hasAllergy.checked) {
-      finalRequest += ` [알레르기 주의: ${allergyDetails.value.trim()}]`;
-    }
-    document.getElementById('confirmRequest').textContent = finalRequest;
+    populateConfirmScreen();
 
     btnNext.disabled = false;
     btnNext.textContent = originalText;
 
-    document.getElementById('step1-input').classList.remove('active');
-    document.getElementById('step2-confirm').classList.add('active');
+    showStep('step2');
+    saveDraftState(); // 2단계 진입 상태도 임시 저장하여 새로고침 시 Step 2로 복구
     document.getElementById('step2Heading').focus();
-  }, 1000);
+  }, 800);
 });
 
 document.getElementById('btnEdit').addEventListener('click', () => {
-  document.getElementById('step2-confirm').classList.remove('active');
-  document.getElementById('step1-input').classList.add('active');
+  showStep('step1');
+  saveDraftState();
   nameInput.focus();
 });
 
 /* ============================================================
-   5. 신청 내역 목록 필터링 및 결과 안내
+   5. 최종 신청 확정 (임시값 삭제) 및 신청 내역 목록 필터링
 ============================================================ */
 let historyData = [];
 let currentFilter = 'all';
 
 document.getElementById('btnSubmitFinal').addEventListener('click', () => {
   const finalName = nameInput.value.trim();
+  const goalText = goalSelect.options[goalSelect.selectedIndex].text;
+  const goalValue = goalSelect.value;
+
   document.getElementById('finalName').textContent = finalName;
 
   historyData.push({
     id: Date.now(),
     name: finalName,
-    goalText: goalSelect.options[goalSelect.selectedIndex].text,
-    goalValue: goalSelect.value
+    goalText: goalText,
+    goalValue: goalValue
   });
 
-  renderHistory();
+  // 최종 저장 성공 시 임시 보관된 작성 상태 삭제 및 폼 리셋
+  sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  applyForm.reset();
+  clearInvalidStates();
+  toggleAllergyField(false, false);
+  emailFeedback.textContent = '';
+  requestFeedback.textContent = '';
+  charCount.textContent = '0/100자';
+  isEmailValid = false;
+  isRequestValid = false;
+  errorMessage.style.display = 'none';
+  recoveryBanner.classList.remove('show');
+  autosaveStatus.textContent = '💾 작성 중인 내용은 현재 탭에서 자동 임시 보관됩니다.';
+  currentStep = 'step1';
 
-  document.getElementById('step2-confirm').classList.remove('active');
-  document.getElementById('step3-complete').classList.add('active');
+  renderHistory();
+  showStep('step3');
   document.getElementById('step3Heading').focus();
 });
 
 document.getElementById('btnRestart').addEventListener('click', () => {
-  applyForm.reset();
-  clearInvalidStates();
-  allergyInputBox.style.display = 'none';
-  allergyDetails.disabled = true;
-  allergyDetails.removeAttribute('aria-required');
-  charCount.textContent = '0/100자';
-  requestFeedback.textContent = '';
-  isRequestValid = false;
-  errorMessage.style.display = 'none';
-
-  document.getElementById('step3-complete').classList.remove('active');
-  document.getElementById('step1-input').classList.add('active');
+  clearDraftAndResetForm('💾 새로운 신청을 위해 입력 폼이 초기화되었습니다.');
   nameInput.focus();
 });
 
@@ -557,3 +707,13 @@ function renderHistory() {
     });
   }
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  restoreDraftOnLoad();
+
+  if (window.location.hash) {
+    setActiveNav(window.location.hash);
+  } else {
+    syncNavWithScroll();
+  }
+});
