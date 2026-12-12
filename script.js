@@ -1,7 +1,33 @@
 /* ============================================================
-   1. 재사용 가능한 UI 컴포넌트 초기화 함수 (탭 · 아코디언 · 모달)
+   공통 스토리지 안전 래퍼 (file:// 및 브라우저 환경 호환)
 ============================================================ */
+function safeGetStorage(storage, key) {
+  try {
+    return storage.getItem(key);
+  } catch (e) {
+    return null;
+  }
+}
 
+function safeSetStorage(storage, key, value) {
+  try {
+    storage.setItem(key, value);
+  } catch (e) {
+    // 스토리지 제한 환경 무시
+  }
+}
+
+function safeRemoveStorage(storage, key) {
+  try {
+    storage.removeItem(key);
+  } catch (e) {
+    // 무시
+  }
+}
+
+/* ============================================================
+   1. 재사용 가능한 UI 컴포넌트 초기화 (탭 · 아코디언 · 모달)
+============================================================ */
 function initTabs() {
   const tabContainers = document.querySelectorAll('[data-ui="tabs"]');
 
@@ -80,6 +106,8 @@ function initAccordions() {
   });
 }
 
+let closeActiveModalFn = null;
+
 function initModals() {
   const nutritionDetails = {
     diet: {
@@ -121,6 +149,10 @@ function initModals() {
       document.getElementById('nutritionModalTitle').textContent = info.title;
       document.getElementById('nutritionModalBody').innerHTML =
         `<p>선택하신 맞춤 식단의 1일 기준 영양 분석 정보입니다.</p><ul>${info.items.map(li => `<li>${li}</li>`).join('')}</ul>`;
+      const modalApplyBtn = document.getElementById('modalQuickApplyBtn');
+      if (modalApplyBtn) {
+        modalApplyBtn.setAttribute('data-apply-goal', dietKey);
+      }
     }
 
     lastTriggerBtn = triggerBtn;
@@ -134,17 +166,19 @@ function initModals() {
     }
   }
 
-  function closeModal() {
+  function closeModal(restoreFocus = true) {
     if (!activeModal) return;
     activeModal.hidden = true;
     document.body.style.overflow = '';
     activeModal = null;
 
-    if (lastTriggerBtn) {
+    if (restoreFocus && lastTriggerBtn) {
       lastTriggerBtn.focus();
-      lastTriggerBtn = null;
     }
+    lastTriggerBtn = null;
   }
+
+  closeActiveModalFn = closeModal;
 
   document.querySelectorAll('[data-modal-target]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -158,12 +192,12 @@ function initModals() {
 
   document.querySelectorAll('.ui-modal').forEach(modal => {
     modal.querySelectorAll('[data-modal-close]').forEach(closeBtn => {
-      closeBtn.addEventListener('click', closeModal);
+      closeBtn.addEventListener('click', () => closeModal(true));
     });
 
     modal.addEventListener('click', e => {
       if (e.target === modal) {
-        closeModal();
+        closeModal(true);
       }
     });
   });
@@ -173,7 +207,7 @@ function initModals() {
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeModal();
+      closeModal(true);
       return;
     }
 
@@ -200,11 +234,12 @@ initAccordions();
 initModals();
 
 /* ============================================================
-   2. 모바일 메뉴 열기/닫기 및 반응형 제어
+   2. 모바일 메뉴 · 현재 위치 표시 · 맨 위로 이동 버튼
 ============================================================ */
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mainNav = document.getElementById('mainNav');
 const navLinks = document.querySelectorAll('#mainNav a');
+const backToTopBtn = document.getElementById('backToTopBtn');
 
 function closeMobileMenu() {
   mobileMenuBtn.setAttribute('aria-expanded', 'false');
@@ -233,9 +268,6 @@ window.addEventListener('resize', () => {
   }
 });
 
-/* ============================================================
-   3. 현재 위치 표시 (클릭 · 스크롤 · 새로고침 · 뒤로 가기)
-============================================================ */
 const sections = document.querySelectorAll('section');
 let isManualNavigating = false;
 
@@ -286,6 +318,17 @@ window.addEventListener('scroll', () => {
   if (!isManualNavigating) {
     syncNavWithScroll();
   }
+  if (window.scrollY > 300) {
+    backToTopBtn.classList.add('show');
+  } else {
+    backToTopBtn.classList.remove('show');
+  }
+});
+
+backToTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setActiveNav('#about');
+  document.getElementById('mainContent').focus({ preventScroll: true });
 });
 
 window.addEventListener('hashchange', () => {
@@ -297,9 +340,10 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ============================================================
-   4. 무료 체험 신청 폼 · 검증 · 13주차 작성 상태 임시 보관 및 복구
+   3. 무료 체험 신청 폼 · 3단계 진행 바 · 임시 보관 및 복구
 ============================================================ */
 const DRAFT_STORAGE_KEY = 'nutriai_apply_draft_v1';
+const HISTORY_STORAGE_KEY = 'nutriai_apply_history_v1';
 
 const applyForm = document.getElementById('applyForm');
 const nameInput = document.getElementById('userName');
@@ -320,10 +364,27 @@ const recoveryBannerText = document.getElementById('recoveryBannerText');
 const btnBannerReset = document.getElementById('btnBannerReset');
 const btnResetDraft = document.getElementById('btnResetDraft');
 const autosaveStatus = document.getElementById('autosaveStatus');
+const stepIndicators = document.querySelectorAll('.step-indicator');
 
-let currentStep = 'step1'; // 'step1' 또는 'step2'
+let currentStep = 'step1';
 let isRequestValid = false;
 let isEmailValid = false;
+
+function updateStepProgress(activeStep) {
+  const order = ['step1', 'step2', 'step3'];
+  const activeIdx = order.indexOf(activeStep);
+
+  stepIndicators.forEach((item, idx) => {
+    item.classList.remove('done');
+    item.removeAttribute('aria-current');
+
+    if (idx < activeIdx) {
+      item.classList.add('done');
+    } else if (idx === activeIdx) {
+      item.setAttribute('aria-current', 'step');
+    }
+  });
+}
 
 function toggleAllergyField(checked, shouldFocus = false) {
   if (checked) {
@@ -401,12 +462,12 @@ function showStep(stepName) {
   document.getElementById('step1-input').classList.toggle('active', stepName === 'step1');
   document.getElementById('step2-confirm').classList.toggle('active', stepName === 'step2');
   document.getElementById('step3-complete').classList.toggle('active', stepName === 'step3');
+  updateStepProgress(stepName);
   if (stepName === 'step1' || stepName === 'step2') {
     currentStep = stepName;
   }
 }
 
-// 현재 탭(sessionStorage)에 작성 중인 입력값·선택값·진행 단계 저장
 function saveDraftState() {
   const hasAnyValue =
     nameInput.value.trim() !== '' ||
@@ -417,7 +478,7 @@ function saveDraftState() {
     requestDetails.value.trim() !== '';
 
   if (!hasAnyValue) {
-    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    safeRemoveStorage(sessionStorage, DRAFT_STORAGE_KEY);
     autosaveStatus.textContent = '💾 작성 중인 내용은 현재 탭에서 자동 임시 보관됩니다.';
     return;
   }
@@ -436,13 +497,12 @@ function saveDraftState() {
     savedAt: timeStr
   };
 
-  sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  safeSetStorage(sessionStorage, DRAFT_STORAGE_KEY, JSON.stringify(draft));
   autosaveStatus.textContent = `💾 임시 보관 완료 (${timeStr}) · 새로고침해도 이어서 작성할 수 있습니다.`;
 }
 
-// 임시 저장값 삭제 및 초기 상태 복귀
 function clearDraftAndResetForm(announceText) {
-  sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  safeRemoveStorage(sessionStorage, DRAFT_STORAGE_KEY);
   applyForm.reset();
   clearInvalidStates();
   toggleAllergyField(false, false);
@@ -460,9 +520,8 @@ function clearDraftAndResetForm(announceText) {
   showStep('step1');
 }
 
-// 새로고침 시 임시 저장된 작성 상태 복구
 function restoreDraftOnLoad() {
-  const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+  const raw = safeGetStorage(sessionStorage, DRAFT_STORAGE_KEY);
   if (!raw) return;
 
   try {
@@ -491,9 +550,31 @@ function restoreDraftOnLoad() {
     recoveryBanner.classList.add('show');
     autosaveStatus.textContent = `💾 복구된 임시 데이터 (${draft.savedAt || '방금 전'} 저장)`;
   } catch (err) {
-    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    safeRemoveStorage(sessionStorage, DRAFT_STORAGE_KEY);
   }
 }
+
+/* 14주차 사용성 개선: 추천 식단 탭·모달에서 목표 자동 선택 후 신청 폼으로 바로 이동 */
+document.querySelectorAll('[data-apply-goal]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const chosenGoal = btn.getAttribute('data-apply-goal');
+    if (closeActiveModalFn) {
+      closeActiveModalFn(false);
+    }
+    showStep('step1');
+    goalSelect.value = chosenGoal;
+    goalSelect.removeAttribute('aria-invalid');
+    saveDraftState();
+
+    const goalLabel = goalSelect.options[goalSelect.selectedIndex].text;
+    autosaveStatus.textContent = `✨ [${goalLabel}] 목표가 자동 선택되었습니다. 이름과 이메일을 입력해주세요.`;
+
+    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      nameInput.focus();
+    }, 350);
+  });
+});
 
 hasAllergy.addEventListener('change', e => {
   toggleAllergyField(e.target.checked, true);
@@ -587,7 +668,7 @@ applyForm.addEventListener('submit', function(e) {
     btnNext.textContent = originalText;
 
     showStep('step2');
-    saveDraftState(); // 2단계 진입 상태도 임시 저장하여 새로고침 시 Step 2로 복구
+    saveDraftState();
     document.getElementById('step2Heading').focus();
   }, 800);
 });
@@ -599,27 +680,51 @@ document.getElementById('btnEdit').addEventListener('click', () => {
 });
 
 /* ============================================================
-   5. 최종 신청 확정 (임시값 삭제) 및 신청 내역 목록 필터링
+   4. 최종 신청 확정 · 내역 영구 저장(localStorage) · 필터링
 ============================================================ */
 let historyData = [];
 let currentFilter = 'all';
 
+function loadHistoryFromStorage() {
+  const raw = safeGetStorage(localStorage, HISTORY_STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      historyData = parsed;
+    }
+  } catch (e) {
+    safeRemoveStorage(localStorage, HISTORY_STORAGE_KEY);
+  }
+}
+
+function saveHistoryToStorage() {
+  safeSetStorage(localStorage, HISTORY_STORAGE_KEY, JSON.stringify(historyData));
+}
+
 document.getElementById('btnSubmitFinal').addEventListener('click', () => {
   const finalName = nameInput.value.trim();
+  const finalEmail = emailInput.value.trim();
   const goalText = goalSelect.options[goalSelect.selectedIndex].text;
   const goalValue = goalSelect.value;
+  let finalRequest = requestDetails.value.trim();
+  if (hasAllergy.checked && allergyDetails.value.trim()) {
+    finalRequest += ` (알레르기: ${allergyDetails.value.trim()})`;
+  }
 
   document.getElementById('finalName').textContent = finalName;
 
   historyData.push({
     id: Date.now(),
     name: finalName,
+    email: finalEmail,
     goalText: goalText,
-    goalValue: goalValue
+    goalValue: goalValue,
+    requestSummary: finalRequest
   });
+  saveHistoryToStorage();
 
-  // 최종 저장 성공 시 임시 보관된 작성 상태 삭제 및 폼 리셋
-  sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  safeRemoveStorage(sessionStorage, DRAFT_STORAGE_KEY);
   applyForm.reset();
   clearInvalidStates();
   toggleAllergyField(false, false);
@@ -690,7 +795,19 @@ function renderHistory() {
     filteredData.forEach(item => {
       const li = document.createElement('li');
       li.className = 'history-item';
-      li.innerHTML = `<div><strong>${item.name}</strong> <span>[${item.goalText}]</span></div>`;
+
+      const infoWrap = document.createElement('div');
+      const titleLine = document.createElement('div');
+      titleLine.innerHTML = `<strong>${item.name}</strong> <span>[${item.goalText}]</span>`;
+
+      const metaLine = document.createElement('div');
+      metaLine.className = 'history-meta';
+      metaLine.textContent = `${item.email ? item.email + ' · ' : ''}${item.requestSummary || ''}`;
+
+      infoWrap.appendChild(titleLine);
+      if (metaLine.textContent) {
+        infoWrap.appendChild(metaLine);
+      }
 
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -699,9 +816,11 @@ function renderHistory() {
       cancelBtn.setAttribute('aria-label', `${item.name}님의 ${item.goalText} 신청 취소`);
       cancelBtn.addEventListener('click', () => {
         historyData = historyData.filter(h => h.id !== item.id);
+        saveHistoryToStorage();
         renderHistory();
       });
 
+      li.appendChild(infoWrap);
       li.appendChild(cancelBtn);
       list.appendChild(li);
     });
@@ -709,6 +828,8 @@ function renderHistory() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  loadHistoryFromStorage();
+  renderHistory();
   restoreDraftOnLoad();
 
   if (window.location.hash) {
