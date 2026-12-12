@@ -737,7 +737,14 @@ document.getElementById('btnSubmitFinal').addEventListener('click', () => {
   recoveryBanner.classList.remove('show');
   autosaveStatus.textContent = '💾 작성 중인 내용은 현재 탭에서 자동 임시 보관됩니다.';
   currentStep = 'step1';
-
+// 교안 06번 반영: 새 신청 확정 시 방금 등록한 내역이 바로 보이도록 '전체' 필터로 자동 전환
+  currentFilter = 'all';
+  filterBtns.forEach(b => {
+    const key = b.getAttribute('data-filter');
+    const isPressed = key === 'all';
+    b.setAttribute('aria-pressed', String(isPressed));
+    b.textContent = isPressed ? `✓ ${filterLabels[key]}` : filterLabels[key];
+  });
   renderHistory();
   showStep('step3');
   document.getElementById('step3Heading').focus();
