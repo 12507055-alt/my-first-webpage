@@ -7,8 +7,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.65; color: #1f2937; background-color: #f8f9fa; padding-bottom: 60px; overflow-x: hidden; word-break: keep-all; }
-    main { width: 90%; max-width: 960px; margin: 30px auto; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.65; color: #1f2937; background-color: #f8f9fa; padding-bottom: 80px; overflow-x: hidden; word-break: keep-all; }
+    main { width: 92%; max-width: 960px; margin: 28px auto; }
     img { max-width: 100%; height: auto; display: block; }
 
     /* 본문 바로가기(Skip Link) 및 고대비 초점 표시 */
@@ -25,38 +25,42 @@
     }
 
     /* 상단 고정 헤더 및 내비게이션 */
-    header { background-color: #1b5e20; color: #ffffff; padding: 18px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12); position: sticky; top: 0; z-index: 1000; }
+    header { background-color: #1b5e20; color: #ffffff; padding: 16px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12); position: sticky; top: 0; z-index: 1000; }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; gap: 12px; }
-    .header-top h1 { font-size: 1.7rem; margin: 0; }
-    header p { text-align: center; font-size: 0.95rem; color: #f0fdf4; margin-top: 8px; }
+    .header-top h1 { font-size: 1.65rem; margin: 0; }
+    header p { text-align: center; font-size: 0.95rem; color: #f0fdf4; margin-top: 6px; }
 
-    #mobileMenuBtn { display: none; background-color: #14532d; border: 2px solid #ffffff; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    #mobileMenuBtn { display: none; background-color: #14532d; border: 2px solid #ffffff; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; white-space: nowrap; min-height: 42px; }
     #mobileMenuBtn:hover { background-color: #052e16; }
 
-    nav { width: 100%; max-width: 960px; margin: 14px auto 0; }
+    nav { width: 100%; max-width: 960px; margin: 12px auto 0; }
     nav ul { list-style: none; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     nav a { color: #ffffff; text-decoration: none; font-weight: bold; padding: 8px 16px; background-color: #14532d; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 20px; display: inline-block; transition: all 0.2s; }
     nav a:hover { background-color: #052e16; border-color: #ffffff; }
     nav a[aria-current="page"] { background-color: #ffffff; color: #14532d; border-color: #ffffff; text-decoration: underline; text-underline-offset: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
-    section { background-color: #ffffff; margin-bottom: 30px; padding: 30px; border-radius: 12px; border: 1px solid #cbd5e1; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
-    h2 { font-size: 1.55rem; color: #14532d; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; margin-bottom: 20px; }
+    section { background-color: #ffffff; margin-bottom: 28px; padding: 30px; border-radius: 12px; border: 1px solid #cbd5e1; scroll-margin-top: 135px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+    h2 { font-size: 1.5rem; color: #14532d; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; margin-bottom: 18px; }
 
     /* 재사용 UI 컴포넌트 1: 탭 (Tabs) */
     .ui-tab-list { display: flex; gap: 10px; margin-bottom: 16px; }
-    .ui-tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; }
+    .ui-tab-btn { flex: 1; padding: 12px; background-color: #f1f8e9; border: 2px solid #2e7d32; border-radius: 8px; cursor: pointer; font-weight: bold; color: #14532d; font-size: 0.95rem; transition: all 0.2s; min-height: 46px; }
     .ui-tab-btn:hover { background-color: #dcedc8; }
     .ui-tab-btn[aria-selected="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
     .ui-tab-panel { padding: 20px; background-color: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 8px; color: #1f2937; }
     .ui-tab-panel[hidden] { display: none; }
 
-    .btn-detail { margin-top: 14px; padding: 10px 16px; background-color: #ffffff; color: #14532d; border: 2px solid #14532d; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: all 0.2s; }
-    .btn-detail:hover { background-color: #14532d; color: #ffffff; }
+    /* 14주차 사용성 개선: 탭 패널 내 액션 버튼 그룹 */
+    .tab-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn-detail { padding: 10px 16px; background-color: #ffffff; color: #14532d; border: 2px solid #14532d; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: all 0.2s; min-height: 44px; }
+    .btn-detail:hover { background-color: #f1f8e9; }
+    .btn-quick-apply { padding: 10px 18px; background-color: #1b5e20; color: #ffffff; border: 2px solid #1b5e20; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: all 0.2s; min-height: 44px; }
+    .btn-quick-apply:hover { background-color: #14532d; border-color: #14532d; }
 
     /* 재사용 UI 컴포넌트 2: 아코디언 (Accordion) */
     .ui-accordion { display: flex; flex-direction: column; gap: 10px; }
     .ui-accordion-item { border: 1.5px solid #94a3b8; border-radius: 8px; overflow: hidden; background-color: #ffffff; }
-    .ui-accordion-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 18px; background-color: #f8fafc; border: none; text-align: left; font-size: 1rem; font-weight: bold; color: #1f2937; cursor: pointer; transition: background-color 0.2s; }
+    .ui-accordion-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 18px; background-color: #f8fafc; border: none; text-align: left; font-size: 1rem; font-weight: bold; color: #1f2937; cursor: pointer; transition: background-color 0.2s; min-height: 52px; }
     .ui-accordion-trigger:hover { background-color: #f1f8e9; }
     .ui-accordion-trigger[aria-expanded="true"] { background-color: #14532d; color: #ffffff; }
     .acc-badge { font-size: 0.85rem; padding: 3px 10px; border-radius: 12px; background-color: #e2e8f0; color: #1f2937; white-space: nowrap; }
@@ -65,25 +69,31 @@
     .ui-accordion-panel[hidden] { display: none; }
 
     /* 재사용 UI 컴포넌트 3: 모달 대화상자 (Modal) */
-    .ui-modal { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.65); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 2000; }
+    .ui-modal { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.65); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 2000; }
     .ui-modal[hidden] { display: none; }
-    .ui-modal-dialog { width: 100%; max-width: 500px; background-color: #ffffff; border-radius: 12px; border: 2px solid #14532d; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28); overflow: hidden; animation: fadeIn 0.2s; }
-    .ui-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: #14532d; color: #ffffff; }
-    .ui-modal-header h3 { font-size: 1.15rem; margin: 0; }
-    .ui-modal-close-icon { background: none; border: 1.5px solid #ffffff; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+    .ui-modal-dialog { width: 100%; max-width: 520px; background-color: #ffffff; border-radius: 12px; border: 2px solid #14532d; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28); overflow: hidden; animation: fadeIn 0.2s; max-height: 90vh; display: flex; flex-direction: column; }
+    .ui-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: #14532d; color: #ffffff; gap: 10px; }
+    .ui-modal-header h3 { font-size: 1.12rem; margin: 0; }
+    .ui-modal-close-icon { background: none; border: 1.5px solid #ffffff; color: #ffffff; padding: 5px 11px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.88rem; white-space: nowrap; }
     .ui-modal-close-icon:hover { background-color: #ffffff; color: #14532d; }
-    .ui-modal-body { padding: 22px 20px; color: #1f2937; line-height: 1.65; }
+    .ui-modal-body { padding: 20px; color: #1f2937; line-height: 1.65; overflow-y: auto; }
     .ui-modal-body ul { margin-left: 20px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .ui-modal-footer { padding: 14px 20px; background-color: #f1f5f9; border-top: 1px solid #cbd5e1; text-align: right; }
+    .ui-modal-footer { padding: 14px 20px; background-color: #f1f5f9; border-top: 1px solid #cbd5e1; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
-    /* 13주차: 상태 복구 안내 배너 및 임시 보관 표시 */
+    /* 14주차 사용성 개선: 3단계 신청 진행 표시기 */
+    .step-progress { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+    .step-indicator { padding: 10px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; background-color: #f8fafc; color: #475569; font-size: 0.9rem; font-weight: bold; text-align: center; }
+    .step-indicator[aria-current="step"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
+    .step-indicator.done { background-color: #dcfce7; color: #14532d; border-color: #2e7d32; }
+
+    /* 상태 복구 안내 배너 및 임시 보관 표시 */
     .recovery-banner { display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background-color: #eff6ff; border: 1.5px solid #1d4ed8; color: #1e3a8a; padding: 14px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.94rem; font-weight: 600; }
     .recovery-banner.show { display: flex; }
-    .btn-banner-reset { background-color: #1e3a8a; color: #ffffff; border: none; padding: 7px 13px; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .btn-banner-reset { background-color: #1e3a8a; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
     .btn-banner-reset:hover { background-color: #172554; }
 
-    .autosave-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.86rem; color: #334155; }
-    .btn-text-reset { background: none; border: 1px solid #64748b; color: #334155; padding: 4px 10px; border-radius: 4px; font-size: 0.84rem; font-weight: bold; cursor: pointer; }
+    .autosave-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.88rem; color: #334155; }
+    .btn-text-reset { background: none; border: 1px solid #64748b; color: #334155; padding: 5px 11px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
     .btn-text-reset:hover { background-color: #e2e8f0; color: #0f172a; }
 
     /* 단계별 흐름 및 폼 UI */
@@ -92,7 +102,7 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .section-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .btn-guide { padding: 7px 13px; background-color: #f1f8e9; color: #14532d; border: 1.5px solid #2e7d32; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; }
+    .btn-guide { padding: 8px 14px; background-color: #f1f8e9; color: #14532d; border: 1.5px solid #2e7d32; border-radius: 6px; font-size: 0.88rem; font-weight: bold; cursor: pointer; }
     .btn-guide:hover { background-color: #dcedc8; }
 
     #contact form { display: flex; flex-direction: column; gap: 18px; }
@@ -104,12 +114,12 @@
     .help-text { font-size: 0.88rem; color: #374151; }
     .field-feedback { font-size: 0.88rem; font-weight: bold; min-height: 1.2em; }
 
-    input[type="text"], input[type="email"], select, textarea { width: 100%; padding: 12px; border: 1.5px solid #64748b; border-radius: 6px; font-size: 1rem; color: #111827; background-color: #ffffff; }
+    input[type="text"], input[type="email"], select, textarea { width: 100%; padding: 12px; border: 1.5px solid #64748b; border-radius: 6px; font-size: 1rem; color: #111827; background-color: #ffffff; min-height: 46px; }
     textarea { resize: vertical; }
     input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b91c1c; background-color: #fef2f2; }
     input:disabled { background-color: #e5e7eb; color: #4b5563; cursor: not-allowed; }
 
-    button.btn-primary, button.btn-secondary { padding: 14px; border: none; border-radius: 6px; font-size: 1.05rem; font-weight: bold; cursor: pointer; color: #ffffff; width: 100%; transition: background-color 0.2s; }
+    button.btn-primary, button.btn-secondary { padding: 14px; border: none; border-radius: 6px; font-size: 1.05rem; font-weight: bold; cursor: pointer; color: #ffffff; width: 100%; transition: background-color 0.2s; min-height: 48px; }
     .btn-primary { background-color: #1b5e20; }
     .btn-primary:hover:not(:disabled) { background-color: #14532d; }
     .btn-primary:disabled { background-color: #4b5563; color: #f9fafb; cursor: not-allowed; }
@@ -122,44 +132,52 @@
 
     .error-banner { color: #991b1b; background-color: #fef2f2; border: 1.5px solid #b91c1c; padding: 12px; border-radius: 6px; font-weight: bold; text-align: center; display: none; }
 
-    /* 신청 내역 필터 및 결과 안내 */
+    /* 신청 내역 필터 및 상세 요약 카드 */
     .history-section { margin-top: 35px; text-align: left; padding-top: 22px; border-top: 2px dashed #94a3b8; }
     .filter-group { display: flex; gap: 8px; margin: 14px 0 12px; flex-wrap: wrap; justify-content: center; }
-    .filter-btn { padding: 8px 15px; border: 1.5px solid #4b5563; background-color: #ffffff; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold; color: #1f2937; transition: all 0.2s; }
+    .filter-btn { padding: 8px 15px; border: 1.5px solid #4b5563; background-color: #ffffff; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold; color: #1f2937; transition: all 0.2s; min-height: 40px; }
     .filter-btn:hover { background-color: #f1f5f9; border-color: #14532d; }
     .filter-btn[aria-pressed="true"] { background-color: #14532d; color: #ffffff; border-color: #14532d; }
 
     .history-count { font-size: 0.95rem; font-weight: bold; margin-bottom: 12px; color: #14532d; text-align: center; }
-    .history-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #ffffff; border: 1.5px solid #2e7d32; border-radius: 8px; gap: 12px; }
-    .btn-cancel { background-color: #b91c1c; color: #ffffff; border: none; padding: 9px 16px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .history-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .history-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px; background: #ffffff; border: 1.5px solid #2e7d32; border-radius: 8px; gap: 14px; }
+    .history-meta { font-size: 0.88rem; color: #374151; margin-top: 4px; }
+    .btn-cancel { background-color: #b91c1c; color: #ffffff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; min-height: 40px; }
     .btn-cancel:hover { background-color: #991b1b; }
     .empty-msg { color: #1f2937; text-align: center; padding: 20px; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; font-weight: 500; }
 
+    /* 14주차 사용성 개선: 맨 위로 이동 플로팅 버튼 */
+    .back-to-top { position: fixed; right: 20px; bottom: 20px; background-color: #14532d; color: #ffffff; border: 2px solid #ffffff; border-radius: 999px; padding: 11px 16px; font-size: 0.9rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); z-index: 900; display: none; }
+    .back-to-top.show { display: inline-flex; align-items: center; gap: 4px; }
+    .back-to-top:hover { background-color: #052e16; }
+
     footer { text-align: center; color: #374151; font-size: 0.9rem; margin-top: 40px; }
 
-    /* 모바일 반응형 레이아웃 */
+    /* 모바일 및 좁은 화면 반응형 레이아웃 */
     @media screen and (max-width: 768px) {
       header { padding: 14px 16px; }
       header p { display: none; }
       #mobileMenuBtn { display: inline-block; }
 
-      nav { display: none; margin-top: 14px; }
+      nav { display: none; margin-top: 12px; }
       nav.open { display: block; }
       nav ul { flex-direction: column; gap: 8px; }
-      nav a { display: block; text-align: center; width: 100%; border-radius: 8px; }
+      nav a { display: block; text-align: center; width: 100%; border-radius: 8px; padding: 10px 14px; }
 
-      section { padding: 22px 18px; scroll-margin-top: 80px; }
-      .ui-tab-list, .btn-group { flex-direction: column; }
-      .history-item { flex-direction: column; align-items: flex-start; }
-      .btn-cancel, .btn-detail, .btn-banner-reset { width: 100%; }
+      section { padding: 20px 16px; scroll-margin-top: 80px; }
+      .step-progress { grid-template-columns: 1fr; }
+      .ui-tab-list, .tab-actions, .btn-group { flex-direction: column; }
+      .history-item { flex-direction: column; align-items: stretch; }
+      .btn-cancel, .btn-detail, .btn-quick-apply, .btn-banner-reset { width: 100%; text-align: center; }
+      .ui-modal-footer button { width: 100% !important; }
     }
   </style>
 </head>
 <body>
   <a href="#mainContent" class="skip-link">본문 바로가기</a>
 
-  <header>
+  <header id="pageTop">
     <div class="header-top">
       <h1>NutriAI (뉴트리아)</h1>
       <button type="button" id="mobileMenuBtn" aria-expanded="false" aria-controls="mainNav">메뉴 열기 ☰</button>
@@ -181,10 +199,14 @@
     <section id="about">
       <h2>서비스 소개</h2>
       <p>NutriAI는 사용자의 건강 데이터와 식습관 취향을 분석하여 최적의 영양 밸런스 식단을 제안하는 AI 퍼스널 케어 서비스입니다.</p>
-      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600" alt="신선한 채소 샐러드, 견과류, 단백질 식재료가 균형 있게 담긴 건강 식단 예시 사진" style="border-radius: 8px; margin-top: 15px;">
+      <img
+        src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600"
+        onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22260%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23dcfce7%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2220%22 fill=%22%2314532d%22>NutriAI 맞춤형 건강 식단 예시 이미지</text></svg>';"
+        alt="신선한 채소 샐러드, 견과류, 단백질 식재료가 균형 있게 담긴 건강 식단 예시 사진"
+        style="border-radius: 8px; margin-top: 15px;">
     </section>
 
-    <!-- 2. 재사용 UI 컴포넌트 ①: 탭 (Tabs) + 모달 트리거 -->
+    <!-- 2. 재사용 UI 컴포넌트 ①: 탭 (Tabs) + 영양 성분 모달 + 바로 신청 버튼 -->
     <section id="tabs">
       <h2>맞춤형 추천 식단</h2>
       <div class="ui-tabs" data-ui="tabs">
@@ -196,20 +218,29 @@
 
         <div id="tab1" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn1">
           <strong>[칼로리 컷팅 샐러드 팩]</strong><br>
-          포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.<br>
-          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="diet">📊 다이어트 식단 상세 영양 성분표 보기</button>
+          포만감은 높이고 칼로리는 하루 1,200kcal 미만으로 설계한 체중 감량 맞춤 식단입니다.
+          <div class="tab-actions">
+            <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="diet">📊 상세 영양 성분표 보기</button>
+            <button type="button" class="btn-quick-apply" data-apply-goal="diet">이 식단으로 무료 체험 신청하기 →</button>
+          </div>
         </div>
 
         <div id="tab2" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn2" hidden>
           <strong>[고단백 육류·해산물 팩]</strong><br>
-          근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.<br>
-          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="muscle">📊 벌크업 식단 상세 영양 성분표 보기</button>
+          근육 합성을 돕는 양질의 단백질과 복합 탄수화물이 풍부하게 구성된 식단입니다.
+          <div class="tab-actions">
+            <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="muscle">📊 상세 영양 성분표 보기</button>
+            <button type="button" class="btn-quick-apply" data-apply-goal="muscle">이 식단으로 무료 체험 신청하기 →</button>
+          </div>
         </div>
 
         <div id="tab3" class="ui-tab-panel" role="tabpanel" aria-labelledby="tabBtn3" hidden>
           <strong>[지중해식 밸런스 팩]</strong><br>
-          불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.<br>
-          <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="health">📊 건강 유지 식단 상세 영양 성분표 보기</button>
+          불포화 지방산과 식이섬유를 균형 있게 배분해 건강한 식습관을 유지하는 식단입니다.
+          <div class="tab-actions">
+            <button type="button" class="btn-detail" data-modal-target="nutritionModal" data-diet="health">📊 상세 영양 성분표 보기</button>
+            <button type="button" class="btn-quick-apply" data-apply-goal="health">이 식단으로 무료 체험 신청하기 →</button>
+          </div>
         </div>
       </div>
     </section>
@@ -256,11 +287,18 @@
       </div>
     </section>
 
-    <!-- 4. 무료 체험 신청 폼 (13주차 작성 상태 복구 포함) -->
+    <!-- 4. 무료 체험 신청 폼 -->
     <section id="contact">
       <h2>7일 무료 체험 신청하기</h2>
 
-      <!-- 13주차: 새로고침 후 작성 상태 복구 안내 배너 -->
+      <!-- 14주차 사용성 개선: 3단계 진행 표시기 -->
+      <ol class="step-progress" aria-label="무료 체험 신청 진행 단계">
+        <li class="step-indicator" data-step="step1" aria-current="step">1단계 · 신청 정보 입력</li>
+        <li class="step-indicator" data-step="step2">2단계 · 입력 내용 확인</li>
+        <li class="step-indicator" data-step="step3">3단계 · 신청 완료 및 내역</li>
+      </ol>
+
+      <!-- 새로고침 후 작성 상태 복구 안내 배너 -->
       <div id="recoveryBanner" class="recovery-banner" role="status" aria-live="polite">
         <span id="recoveryBannerText">🔄 이전 세션에서 작성 중이던 신청 내용을 복구했습니다.</span>
         <button type="button" id="btnBannerReset" class="btn-banner-reset">처음부터 다시 시작</button>
@@ -306,7 +344,7 @@
             <legend>식이 알레르기 여부 (선택 사항)</legend>
             <span id="allergyHelp" class="help-text">특정 식재료 알레르기가 있다면 체크 후 상세 내용을 입력해주세요.</span>
             <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
-              <input type="checkbox" id="hasAllergy" aria-describedby="allergyHelp" style="width: 20px; height: 20px; cursor: pointer;">
+              <input type="checkbox" id="hasAllergy" aria-describedby="allergyHelp" style="width: 20px; height: 20px; min-height: 20px; cursor: pointer;">
               <label for="hasAllergy" style="font-weight: normal; cursor: pointer;">알레르기가 있습니다.</label>
             </div>
             <div id="allergyInputBox" style="display: none; margin-top: 10px;">
@@ -369,7 +407,7 @@
     </section>
   </main>
 
-  <!-- 모달 A: 추천 식단 상세 영양 성분표 -->
+  <!-- 모달 A: 추천 식단 상세 영양 성분표 (바로 신청 버튼 포함) -->
   <div id="nutritionModal" class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="nutritionModalTitle" hidden>
     <div class="ui-modal-dialog">
       <div class="ui-modal-header">
@@ -378,7 +416,8 @@
       </div>
       <div class="ui-modal-body" id="nutritionModalBody"></div>
       <div class="ui-modal-footer">
-        <button type="button" class="btn-primary" data-modal-close style="width: auto; padding: 10px 20px;">확인</button>
+        <button type="button" class="btn-secondary" data-modal-close style="width: auto; padding: 10px 18px; min-height: 42px;">닫기</button>
+        <button type="button" id="modalQuickApplyBtn" class="btn-primary" data-apply-goal="diet" style="width: auto; padding: 10px 18px; min-height: 42px;">이 식단으로 신청하기 →</button>
       </div>
     </div>
   </div>
@@ -399,10 +438,13 @@
         </ul>
       </div>
       <div class="ui-modal-footer">
-        <button type="button" class="btn-primary" data-modal-close style="width: auto; padding: 10px 20px;">확인</button>
+        <button type="button" class="btn-primary" data-modal-close style="width: auto; padding: 10px 20px; min-height: 42px;">확인</button>
       </div>
     </div>
   </div>
+
+  <!-- 14주차 사용성 개선: 맨 위로 이동 버튼 -->
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="페이지 맨 위로 이동">↑ 맨 위로</button>
 
   <footer>
     <p>&copy; 2026 NutriAI. All rights reserved.</p>
